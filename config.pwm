@@ -1,4 +1,31 @@
 # You should modify this file when build in new platform
+# That's is example.
+
+# Linux
+# That's command will help you install them.
+# sudo pacman -Syu llvm glfw vulkan-header vulkan-loader shaderc openal-soft mujs
+# sudo apt install llvm glfw vulkan-header vulkan-loader shaderc openal-soft mujs
+# compiler_path=/bin/clang++ 
+# glfw_header=/
+
+# MacOS (brew)
+# That's command will help you install them.
+# brew install llvm glfw vulkan-header vulkan-loader shaderc openal-soft mujs
+# compiler_path=/opt/homebrew/opt/llvm/bin/clang++
+# glfw_header=/opt/homebrew/opt/GLFW/include
+# vulkan_header=/opt/homebrew/opt/vulkan-headers/include
+# shaderc_header=/opt/homebrew/opt/shaderc/include
+# openal_soft_header=/opt/homebrew/opt/openal-soft/include
+# mujs_header=/opt/homebrew/opt/mujs/include
+# glfw_library=/opt/homebrew/opt/GLFW/lib/libGLFW.dylib
+# vulkan_library=/opt/homebrew/opt/vulkan-loader/lib/libvulkan.dylib
+# shaderc_library=/opt/homebrew/opt/shaderc/lib/libshaderc_shared.dylib
+# openal_soft_library=/opt/homebrew/opt/openal-soft/lib/libopenal.dylib
+# mujs_library=/opt/homebrew/opt/mujs/lib/libmujs.a
+# molten_vk_library=/opt/homebrew/opt/molten-vk/lib/libMoltenVK.dylib
+
+# Window (MSYS2/minGW)
+
 compiler_path=/opt/homebrew/opt/llvm/bin/clang++
 glfw_header=/opt/homebrew/opt/GLFW/include
 vulkan_header=/opt/homebrew/opt/vulkan-headers/include

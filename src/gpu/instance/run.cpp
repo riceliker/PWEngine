@@ -25,7 +25,7 @@ namespace PWEngine::GPU
             sendLog(this->log, LogType::Warn, LogFrom::Vulkan, "Can not find this task id:"+std::to_string(task_id));
             return;
         }
-        WindowTask* task = result->second;
+        WindowTask* task = result->second.get();
         lk.unlock();
 
         std::thread task_thread([this, task](){

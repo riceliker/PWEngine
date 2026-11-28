@@ -105,7 +105,7 @@ struct HUDPipeline
 
         auto [image, image_err] = PWEngine::Tga::TgaFile("./assets/crosshair.tga");
         PWEngine::sendLog(this->p_instance->log, PWEngine::LogType::Debug, PWEngine::LogFrom::Debug, std::format("Open obj file: Path:{}, Result: {}", "./assets/crosshair.tga", static_cast<uint8_t>(image_err)));
-        this->image = std::make_unique<PWEngine::GPU::GPUImage>(instance, image.get(), true, true);
+        this->image = std::make_unique<PWEngine::GPU::GPUImage>(instance, image.get(), true, false);
         this->image_view = std::make_unique<PWEngine::GPU::GPUImageView>(this->image.get());
 
         this->binding->update(0, {this->image_view.get()});

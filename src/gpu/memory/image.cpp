@@ -14,8 +14,9 @@ namespace PWEngine::GPU
         size_t size = image_info.size.x * image_info.size.y * image_info.depth / 8;
         if (is_use_mipmap)
         {
-            uint32_t mip_level = log(std::max(image_info.size.x, image_info.size.y));
+            uint32_t mip_level = std::max(log(std::max(image_info.size.x, image_info.size.y)), 1.0);
             this->self->mip_level = mip_level;
+            
         } 
         else 
         {
@@ -95,8 +96,8 @@ namespace PWEngine::GPU
         /* make image */
         transitionImageLayoutCommand(this->p_instance, this->self->mip_level, image, VK_FORMAT_R8G8B8A8_SRGB, VK_IMAGE_LAYOUT_UNDEFINED, VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL);
         copyBufferToImageCommand(this->p_instance, staging_buffer, image, image_info.size);
-        if (is_use_mipmap)
-            generateMipmapCommand(this->p_instance, this->self->mip_level, image_info.size, image);
+
+        generateMipmapCommand(this->p_instance, this->self->mip_level, image_info.size, image);
         
         vkDestroyBuffer(this->p_instance->self->device, staging_buffer, nullptr);
         vkFreeMemory(this->p_instance->self->device, staging_memory, nullptr);

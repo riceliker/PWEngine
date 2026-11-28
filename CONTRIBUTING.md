@@ -22,4 +22,21 @@ The namespace is only two level:
 Add ThirdParty:
 Only header-only library will be add in third-party folder.
 If the library is not a header-only library. Try to compile local and use static linked.
-Use dynamic linked is limited. If you want to do. Tell me firstly.
+Use dynamic linked is limited. If you want to do. Tell us firstly.
+
+### Workflow
+PWEngine use PWMake to make program. We reject other tools like CMake or GNU Make.
+If you want to build PWEngine. The first thing is modify the config.pwm.
+And then, use gcc/clang to build pwmake.cpp.
+``` zsh
+g++ pwmake.cpp -o pwmake
+clang++ pwmake.cpp -o pwmake
+```
+Next, use pwmake to create ninja file.
+``` zsh
+pwmake 
+```
+Finally, use ninja to build program.
+``` zsh
+ninja
+```

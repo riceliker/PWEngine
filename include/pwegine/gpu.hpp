@@ -73,6 +73,10 @@ namespace PWEngine::GPU
     struct TaskMassager { enum class Command { create_task, destroy_task} cmd; };
 
     struct WindowInfo { Vec2<uint32_t> window_default_resolution; std::string window_title; bool is_window_resizable; };
+    enum class TaskProcessResultMask : uint32_t 
+    { 
+        Exit  = 1U << 0,
+    };
 
     /* pipeline */
     enum class DescriptorType { Uniform, Sampler, Storage };
@@ -173,112 +177,7 @@ namespace PWEngine::GPU
  | ░██  ███  ███  ▓██  ███        ████████ |
 -------------------------------------------*/
 namespace PWEngine::GPU
-{
-
-/* -------- */
-/* instance */
-/* -------- */
-    struct Input
-    {
-        std::atomic<bool> window_should_close{};
-        std::array<std::atomic<bool>, 255> key_list{};
-        std::atomic<double> mouse_position_x{};
-        std::atomic<double> mouse_position_y{};
-        std::array<std::atomic<bool>, 8> mouse_key{};
-        std::atomic<bool> is_hover{};
-    };
-
-    class GPUInstance
-    {
-    private:
-        void createInstance(GPUInstanceInfo info);
-        void createDevice();
-        void createCommandPool();
-        void updateInput();
-
-        void pollEvent();
-        void waiteIdle();
-
-        bool is_debug;
-        std::unordered_map<size_t, WindowTask*> gpu_tasks;
-        std::timed_mutex create_mtx;
-        std::timed_mutex task_mtx;
-        std::timed_mutex visit_mtx;
-        
-        std::atomic<bool> is_stop = false;
-        std::atomic<bool> is_use_sumbit = false;
-
-        uint64_t task_index = 0;
-        std::atomic<uint64_t> live_task;
-    public:
-        LogSystem* log;
-        struct Impl;
-        std::unique_ptr<Impl> self;
-
-        Input input;
-        
-        GPUInstance(LogSystem* log, GPUInstanceInfo info);
-        void launchTask(uint64_t task_id);
-        template<typename F>
-        void run(uint64_t main_task_id, F&& main_thread)
-        {
-            this->launchTask(main_task_id);
-            while (true) 
-            {
-                if (this->live_task.load() == 0)
-                    break;
-                this->pollEvent();
-                if (this->focused_window != nullptr)
-                {
-                    this->updateInput();
-                }
-                main_thread();
-            }
-            if (is_debug) this->waiteIdle();
-            this->gpu_tasks.clear();
-            this->is_stop = true;
-            exit(0);
-        }
-
-        Window* focused_window = nullptr;
-        void setMouseCursor(MouseInputMode mode);
-        template<class T, class... Args> requires std::derived_from<T, WindowTask>
-        uint64_t createWindowTask(Args&&... args)
-        {
-            std::unique_lock<std::timed_mutex> lk(create_mtx, std::defer_lock);
-            bool got_lock = false;
-            while (!got_lock && !is_stop.load()) {
-                got_lock = lk.try_lock_for(std::chrono::milliseconds(1));
-            }
-            if (this->is_stop.load()) return UINT64_MAX;
-            WindowTask* task = new T(std::forward<Args>(args)...);
-            this->gpu_tasks.insert({this->task_index, task});
-            ++this->task_index;
-            return task_index - 1;
-        }
-        template<typename F> void mutexVisit(F&& func)
-        {
-            std::unique_lock<std::timed_mutex> lk(this->visit_mtx, std::defer_lock);
-            bool acquired = false;
-            while (!acquired && !is_stop.load())
-            {
-                acquired = lk.try_lock_for(std::chrono::milliseconds(1));
-                if (!acquired) continue;
-                if (this->is_use_sumbit.load())
-                {
-                    lk.unlock();
-                    acquired = false;
-                }
-            }
-            if (!acquired || is_stop.load()) return;
-
-            this->is_use_sumbit = true;
-            func();
-            this->is_use_sumbit = false;
-        }
-        ~GPUInstance();
-    };
-    
+{   
 /* --------- */
 /* allocator */
 /* --------- */
@@ -408,7 +307,7 @@ namespace PWEngine::GPU
     class WindowRecordCommand
     {
     private:
-        void BeginRendering(ResultImage* image, Vec4<float> color, bool is_clear_background, bool is_use_depth);
+        void BeginRendering(ResultImage* image, std::optional<Vec4<float>> background_color, bool is_use_depth);
         void EndRendering(ResultImage* image);
     public:
         WindowRecordCommand(WindowTask* task): p_task(task){};
@@ -421,10 +320,10 @@ namespace PWEngine::GPU
         void Dispatch(Vec3<uint32_t> group_size);
 
         void renderingImageBarrier(ResultImage* image);
-        template<std::invocable<RenderingCommand*> F> void Rendering(ResultImage* image, Vec4<float> color, bool is_clear_background, bool is_use_depth, F&& func)
+        template<std::invocable<RenderingCommand*> F> void Rendering(ResultImage* image, std::optional<Vec4<float>> background_color, bool is_use_depth, F&& func)
         {
             RenderingCommand rendering(this);
-            this->BeginRendering(image, color, is_clear_background, is_use_depth);
+            this->BeginRendering(image, background_color, is_use_depth);
             func(&rendering);
             this->EndRendering(image);
         }
@@ -487,7 +386,7 @@ namespace PWEngine::GPU
         uint32_t swapchain_image_index;
 
         bool task_loop(double delta);
-        virtual bool process(double delta) = 0;
+        virtual BitFlags<TaskProcessResultMask> process(double delta) = 0;
 
         template<std::invocable<WindowRecordCommand*> F>
         void recordCommand(F&& func)
@@ -524,5 +423,106 @@ namespace PWEngine::GPU
         void run();
         virtual ~GPUTask();
     };
+
+/* -------- */
+/* instance */
+/* -------- */
+    struct Input
+    {
+        std::atomic<bool> window_should_close{};
+        std::array<std::atomic<bool>, 255> key_list{};
+        std::atomic<double> mouse_position_x{};
+        std::atomic<double> mouse_position_y{};
+        std::array<std::atomic<bool>, 8> mouse_key{};
+        std::atomic<bool> is_hover{};
+    };
+
+    class GPUInstance
+    {
+    private:
+        void createInstance(GPUInstanceInfo info);
+        void createDevice();
+        void createCommandPool();
+        void updateInput();
+
+        void pollEvent();
+        void waiteIdle();
+
+        bool is_debug;
+        std::unordered_map<size_t, std::unique_ptr<WindowTask>> gpu_tasks;
+        std::timed_mutex create_mtx;
+        std::timed_mutex task_mtx;
+        std::timed_mutex visit_mtx;
+        
+        std::atomic<bool> is_stop = false;
+        std::atomic<bool> is_use_sumbit = false;
+
+        uint64_t task_index = 0;
+        std::atomic<uint64_t> live_task;
+    public:
+        LogSystem* log;
+        struct Impl;
+        std::unique_ptr<Impl> self;
+
+        Input input;
+        
+        GPUInstance(LogSystem* log, GPUInstanceInfo info);
+        void launchTask(uint64_t task_id);
+        void run(uint64_t main_task_id)
+        {
+            this->launchTask(main_task_id);
+            while (true) 
+            {
+                if (this->live_task.load() == 0)
+                    break;
+                this->pollEvent();
+                if (this->focused_window != nullptr)
+                {
+                    this->updateInput();
+                }
+            }
+            if (is_debug) this->waiteIdle();
+            this->gpu_tasks.clear();
+            this->is_stop = true;
+            exit(0);
+        }
+
+        Window* focused_window = nullptr;
+        void setMouseCursor(MouseInputMode mode);
+        uint64_t createWindowTask(std::unique_ptr<WindowTask> task)
+        {
+            std::unique_lock<std::timed_mutex> lk(create_mtx, std::defer_lock);
+            bool got_lock = false;
+            while (!got_lock && !is_stop.load()) {
+                got_lock = lk.try_lock_for(std::chrono::milliseconds(1));
+            }
+            if (this->is_stop.load()) return UINT64_MAX;
+            this->gpu_tasks.insert({this->task_index, std::move(task)});
+            ++this->task_index;
+            return task_index - 1;
+        }
+        template<typename F> void mutexVisit(F&& func)
+        {
+            std::unique_lock<std::timed_mutex> lk(this->visit_mtx, std::defer_lock);
+            bool acquired = false;
+            while (!acquired && !is_stop.load())
+            {
+                acquired = lk.try_lock_for(std::chrono::milliseconds(1));
+                if (!acquired) continue;
+                if (this->is_use_sumbit.load())
+                {
+                    lk.unlock();
+                    acquired = false;
+                }
+            }
+            if (!acquired || is_stop.load()) return;
+
+            this->is_use_sumbit = true;
+            func();
+            this->is_use_sumbit = false;
+        }
+        ~GPUInstance();
+    };
+
 }
 

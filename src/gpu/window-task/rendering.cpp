@@ -2,6 +2,7 @@
 #include "_task.hpp"
 #include "gpu/memory/_memory.hpp"
 #include <cstdint>
+#include <optional>
 #include <vector>
 
 namespace PWEngine::GPU 
@@ -36,7 +37,7 @@ namespace PWEngine::GPU
         vkCmdSetScissor(this->p_task->self->command_buffers[this->p_task->flight_fences_index], 0, 1, &scissor);            
     }
 
-    void WindowRecordCommand::BeginRendering(ResultImage* image, Vec4<float> color, bool is_clear_background, bool is_use_depth)
+    void WindowRecordCommand::BeginRendering(ResultImage* image, std::optional<Vec4<float>> background_color, bool is_use_depth)
     {
         // Swapchain Color Image barrier
         VkImageMemoryBarrier color_barrier{};
@@ -81,8 +82,9 @@ namespace PWEngine::GPU
         color_attachment_info.sType = VK_STRUCTURE_TYPE_RENDERING_ATTACHMENT_INFO;
         color_attachment_info.imageView = image->self->result_image_view;
         color_attachment_info.imageLayout = VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL;
-        color_attachment_info.loadOp = (is_clear_background)? VK_ATTACHMENT_LOAD_OP_CLEAR: VK_ATTACHMENT_LOAD_OP_LOAD;
+        color_attachment_info.loadOp = (background_color.has_value())? VK_ATTACHMENT_LOAD_OP_CLEAR: VK_ATTACHMENT_LOAD_OP_LOAD;
         color_attachment_info.storeOp = VK_ATTACHMENT_STORE_OP_STORE;
+        auto color = background_color.value_or({0, 0, 0, 0});
         color_attachment_info.clearValue.color = {{color.x ,color.y ,color.z, color.w}};
 
         VkRenderingAttachmentInfo depth_attachment_info{};

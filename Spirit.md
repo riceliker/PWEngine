@@ -39,7 +39,7 @@ Any AI which made by PWEngine::Tensor. The output data license is extend train d
 ## Reject AI workflow
 Give AI the system right is very stupid. AI will read all your data and device.
 Especially AI Company AI, you data will be store in AI Company Serve.
-You should know any shell to do, or give them a sand-box. Instead of rule system.
+You should know any shell to do, or give them a sand-box. Instead of real system.
 
 ## Help PWEngine::Tensor
 PWEngine::Tensor is a machine learning framework. Committed to local agent for community.

@@ -88,25 +88,24 @@ namespace PWEngine::Tga
             case 16:
                 return std::make_tuple(std::move(result), TgaErrorCode::NotSupportRGB5Image);
             case 24:
-                if (start_direct) {
-                    for (size_t i = 0; i < width * height; ++i) {
-                        uint8_t b = BitStream::get8(ptr);
-                        uint8_t g = BitStream::get8(ptr);
-                        uint8_t r = BitStream::get8(ptr);
-                        uint8_t a = 255;
-                        pixels.emplace_back(Vec4<uint8_t>{r, g, b, a});
-                    }
-                } else {
-                    ptr += width * height - 4;
-                    for (size_t i = 0; i < width * height; ++i) {
-                        uint8_t b = BitStream::get8m(ptr);
-                        uint8_t g = BitStream::get8m(ptr);
-                        uint8_t r = BitStream::get8m(ptr);
-                        uint8_t a = 255;
-                        pixels.emplace_back(Vec4<uint8_t>{r, g, b, a});
+                for (size_t i = 0; i < width * height; ++i) {
+                    uint8_t b = BitStream::get8(ptr);
+                    uint8_t g = BitStream::get8(ptr);
+                    uint8_t r = BitStream::get8(ptr);
+                    uint8_t a = 255;
+                    pixels.emplace_back(Vec4<uint8_t>{r, g, b, a});
+                }
+                if (!start_direct) {
+                    for(size_t y = 0; y < height / 2; y++) {
+                        size_t y2 = height - 1 - y;
+                        for(size_t x = 0; x < width; x++) {
+                            std::swap(
+                                pixels[y * width + x],
+                                pixels[y2 * width + x]
+                            );
+                        }
                     }
                 }
-
             break;
             case 32:
                 for (size_t i = 0; i < width * height; ++i) {

@@ -2,6 +2,7 @@
 #include "_task.hpp"
 #include "gpu/instance/_instance.hpp"
 #include "gpu/window-task/_task.hpp"
+#include "utils.hpp"
 #include <memory>
 
 namespace PWEngine::GPU 
@@ -67,7 +68,10 @@ namespace PWEngine::GPU
     bool WindowTask::task_loop(double delta)
     {
         /* check the window should closed. */
-        if (this->m_window->input != nullptr && this->m_window->input->window_should_close.load()) return true;
+        if (this->m_window->input != nullptr && this->m_window->input->window_should_close.load()){
+            sendLog(this->p_instance->log, LogType::Debug, LogFrom::Debug, "Closed.");
+            return true;
+        } 
         /* wait GPU finish */
         vkWaitForFences(this->p_instance->self->device, 1, &this->self->in_flight_fences[this->flight_fences_index], VK_TRUE, UINT64_MAX);
         /* get next swapchain image index and ouput result */
@@ -86,7 +90,7 @@ namespace PWEngine::GPU
         vkResetFences(this->p_instance->self->device, 1, &this->self->in_flight_fences[this->flight_fences_index]);
         vkResetCommandBuffer(this->self->command_buffers[this->flight_fences_index], /*VkCommandBufferResetFlagBits*/ 0);
         /* callback */
-        bool result = this->process(delta);
+        auto result = this->process(delta);
         /* sumbit */
         VkSubmitInfo submit_info{};
         submit_info.sType = VK_STRUCTURE_TYPE_SUBMIT_INFO;
@@ -98,12 +102,13 @@ namespace PWEngine::GPU
         submit_info.pWaitDstStageMask = wait_stages;
         submit_info.commandBufferCount = 1;
         submit_info.pCommandBuffers = &this->self->command_buffers[this->flight_fences_index];
-
+    
+        
+        VkPresentInfoKHR present_info{};
         VkSemaphore signal_semaphores[] = {this->self->render_finished_semaphores[this->flight_fences_index]};
         submit_info.signalSemaphoreCount = 1;
         submit_info.pSignalSemaphores = signal_semaphores;
 
-        VkPresentInfoKHR present_info{};
         present_info.sType = VK_STRUCTURE_TYPE_PRESENT_INFO_KHR;
         present_info.waitSemaphoreCount = 1;
         present_info.pWaitSemaphores = signal_semaphores;
@@ -112,8 +117,10 @@ namespace PWEngine::GPU
         present_info.swapchainCount = 1;
         present_info.pSwapchains = swapchains;
         present_info.pImageIndices = &swapchain_image_index;
+        
+        
         /* notice: the graphic queue is not thread safety. */
-        this->p_instance->mutexVisit([this, submit_info, present_info](){
+        this->p_instance->mutexVisit([this, result, submit_info, present_info](){
             if (vkQueueSubmit(this->p_instance->self->graphics_queue, 1, &submit_info, this->self->in_flight_fences[this->flight_fences_index]) != VK_SUCCESS)
                 sendLog(this->p_instance->log, LogType::Error, LogFrom::Vulkan, "failed to submit draw command buffer!");
             if (vkQueuePresentKHR(this->p_instance->self->graphics_queue, &present_info) != VK_SUCCESS)
@@ -121,6 +128,6 @@ namespace PWEngine::GPU
         }); 
 
         this->flight_fences_index = (this->flight_fences_index + 1) % flight_fences_index_counts;
-        return result;
+        return result.test(PWEngine::GPU::TaskProcessResultMask::Exit);
     }    
 }

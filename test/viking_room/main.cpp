@@ -11,6 +11,7 @@
 #include <cstddef>
 #include <cstring>
 #include <memory>
+#include <optional>
 #include <vector>
 
 
@@ -43,7 +44,7 @@ struct MyTask : public PWEngine::GPU::WindowTask
         this->source = std::make_unique<PWEngine::Audio::AudioSource>(this->audio_context.get());
     }
 
-    bool process(double delta) override
+    PWEngine::BitFlags<PWEngine::GPU::TaskProcessResultMask> process(double delta) override
     {  
         source->playInLoop(this->audio_buffer.get(), 0.5);
         
@@ -69,7 +70,7 @@ struct MyTask : public PWEngine::GPU::WindowTask
             auto result = this->getResultImage();
 
             cmd->bindPipeline(this->scene_pipeline->pipeline.get());
-            cmd->Rendering(result.get(), {0.52, 0.62, 0.65, 1}, true, true, [&](PWEngine::GPU::RenderingCommand* rendering){
+            cmd->Rendering(result.get(), PWEngine::Vec4<float>{0.52, 0.62, 0.65, 1}, true, [&](PWEngine::GPU::RenderingCommand* rendering){
                 cmd->bindBinding(this->scene_pipeline->pipeline.get(), {
                     this->scene_pipeline->camera->binding.get(), 
                     this->scene_pipeline->ground->binding.get()
@@ -88,7 +89,7 @@ struct MyTask : public PWEngine::GPU::WindowTask
             });
 
             cmd->bindPipeline(this->hud_pipeline->pipeline.get());
-            cmd->Rendering(result.get(), {0, 0, 0, 0}, false, false, [&](PWEngine::GPU::RenderingCommand* rendering){
+            cmd->Rendering(result.get(), std::nullopt, false, [&](PWEngine::GPU::RenderingCommand* rendering){
                 cmd->bindBinding(this->hud_pipeline->pipeline.get(), {
                     this->hud_pipeline->binding.get()
                 });
@@ -96,7 +97,7 @@ struct MyTask : public PWEngine::GPU::WindowTask
                 rendering->draw(6, 1, 0, 0);
             });
         });
-        return false;
+        return PWEngine::BitFlags<PWEngine::GPU::TaskProcessResultMask>();
     }
 };
 
@@ -117,9 +118,9 @@ int main()
 
     PWEngine::Audio::AudioInstance audio_instance(&log);
     
-    auto main_task_id = gpu_instance.createWindowTask<MyTask>(&gpu_instance, window_info, &audio_instance);
+    auto task = std::make_unique<MyTask>(&gpu_instance, window_info, &audio_instance);
 
-    gpu_instance.run(main_task_id, [](){
-        
-    });
+    auto main_task_id = gpu_instance.createWindowTask(std::move(task));
+
+    gpu_instance.run(main_task_id);
 }

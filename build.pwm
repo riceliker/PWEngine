@@ -2,7 +2,7 @@ $same($is_macos, "macos", __platform__)
 @compiler(compiler_path)
     language_version("c++23")
     standard_library("libc++")
-    library_header("./include")
+    library_header("./include/pwegine")
     library_header("./src")
     library_header("./thirdparty")
     library_header(glfw_header)
@@ -21,8 +21,8 @@ $same($is_macos, "macos", __platform__)
 ;
 
 @files("test")
-	add_file("test/viking_room/main.cpp")
-    #add_file("test/audio-test/test.cpp")
+    #add_file("test/viking_room/main.cpp")
+	add_file("test/app-test/main.cpp")
 ;
 
 @project("PWEngine", "shared")
