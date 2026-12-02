@@ -2,27 +2,34 @@ $same($is_macos, "macos", __platform__)
 @compiler(compiler_path)
     language_version("c++23")
     standard_library("libc++")
-    library_header("./include/pwegine")
-    library_header("./src")
-    library_header("./thirdparty")
+    library_header("./library/include")
+    library_header("./library/src")
+     :if(is_macos)
+        framework("CoreVideo")
+        framework("Metal")
+        framework("Cocoa")
+        framework("IOKit")
+        framework("QuartzCore")
+        framework("CoreFoundation")
+        library_header(molten_vk_header)
+        link_param("-ObjC","-Wl","-rpath","@loader_path")
+    :fi
     library_header(glfw_header)
     library_header(vulkan_header)
     library_header(shaderc_header)
     library_header(openal_soft_header)
-    library_header(mujs_header)
     compiler_debug()
-    :if(is_macos)
-        framework("Metal")
-    :fi
+   
 ;
 
 @files("PWEngine")
-    recursion_folder("src", ".cpp")
+    recursion_folder("./library/src", ".cpp")
 ;
 
+
 @files("test")
-    #add_file("test/viking_room/main.cpp")
-	add_file("test/app-test/main.cpp")
+    add_file("./library/test/viking_room/main.cpp")
+	#add_file("test/app-test/main.cpp")
 ;
 
 @project("PWEngine", "shared")
@@ -34,10 +41,13 @@ $same($is_macos, "macos", __platform__)
     add_library(mujs_library)
     :if(is_macos)
         add_library(molten_vk_library)
+        
     :fi
 ;
 
 @project("test", "binary")
 	source_files("test")
 	add_library("./build/libPWEngine.dylib")
+
 ;
+

@@ -1,26 +1,40 @@
 # PWEngine
 Welcome to use PWEngine. It is Lite, No-black-box and freedom.  
-PWEngine is a libraries group(Like LLVM). and the core is game engine.  
-PWEngine support 2D(Main) and 3D Game Developing.  
-PWEngine will support common GPU compute and machine learning.  
+PWEngine is a libraries group(Like LLVM). It's mean it have so many sub-program.
+1. PWEngine-Library 
+2. PWEngine-Runtime
+3. PWEngine-Editor
+4. PWEngine-Server
 
-## Different
-What the different of other game engine:
-1. PWEngine is both Engine and Library.
-2. PWEngine is modularization.
-3. PWEngine is self-select. Choose just you want.
+## PWEngine-Library 
+PWEngine-Library is not only a graphic library. 
+It's include render, audio, web, database etc.
+PWEngine-Library have two level API. Backend and Frontend.
+Backend: Use gpu.hpp, audio.hpp and other. Explicit and underlying.
+Frontend: Use app.hpp, to design the Simple 2D Game. Or use engine.hpp to design 3D Game.
+PWEngine also support machine learning now!
 
-## How to start
-Read PWEngine Document for help.
+## PWEngine-Runtime
+PWEngine-Runtime will hide the C++ API. Developers just only use MuJS to developing game.
+The developing style like Web. Design UI in XML and write JS code.
+
+## PWEngine-Editor
+PWEngine-Editor is a visual editor. It help new developer design game faster.
+You can view the result or editor scene database instead of coding.
+
+## PWEngine-Server
+PWEngine-Server is a C++ server framework. Basic on oak++. 
+You can use it to write simple C++ server program. It's enough for simple server.
 
 ## Platform
-No DRM Prison:
+PWEngine love desktop. It's freedom and a good place to play game.  
+PWEngine reject all DRM Prison:   
 1. PWEngine is **never** support for mobile device.  
 Such as Android and iOS.  
 Android is not open! see [https://keepandroidopen.org](https://keepandroidopen.org).  
 2. PWEngine is **never** support for Game Terminal.  
 Such as Xbox, PlayStation and Switch.  
-
+Table about platform:  
 | platform | Windows | macOS | Linux | FreeBSD |
 |:---:|:---:|:---:|:---:|:---: |
 | API | Vulkan | Vulkan(MoltenVK) | Vulkan | Planning |
@@ -42,3 +56,6 @@ You should make you program as GPL3.0 too.
 1. Include the **private** header file. The all file `_xxx.hpp` is private header file.  
 2. Modify the engine source code. Write the engine plug-in.  
 
+## Enjoy
+Coding is a enjoyable thing. If you love too, welcome to join us.  
+Lite is best.  

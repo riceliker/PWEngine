@@ -4100,7 +4100,7 @@ typedef struct
    stbi__uint16 firstcode[16];
    int maxcode[17];
    stbi__uint16 firstsymbol[16];
-   stbi_uc  size[STBI__ZNSYMS];
+   stbi_uc  size[];
    stbi__uint16 value[STBI__ZNSYMS];
 } stbi__zhuffman;
 
