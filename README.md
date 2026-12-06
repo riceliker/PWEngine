@@ -57,5 +57,5 @@ You should make you program as GPL3.0 too.
 2. Modify the engine source code. Write the engine plug-in.  
 
 ## Enjoy
-Coding is a enjoyable thing. If you love too, welcome to join us.  
-Lite is best.  
+Coding by yourselves is an enjoyable thing. If you love too, welcome to join us.  
+Enjoying the coding. 

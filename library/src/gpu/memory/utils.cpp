@@ -14,7 +14,6 @@ namespace PWEngine::GPU
 
         VkPhysicalDeviceMemoryProperties mem_properties;
         vkGetPhysicalDeviceMemoryProperties(instance->self->adapter, &mem_properties);
-        uint32_t index;
         for (uint32_t i = 0; i < mem_properties.memoryTypeCount; ++i) 
         {
             if ((mem_requirements.memoryTypeBits & (1 << i)) && (mem_properties.memoryTypes[i].propertyFlags & properties) == properties)
@@ -22,11 +21,11 @@ namespace PWEngine::GPU
                 VkMemoryAllocateInfo alloc_info{};
                 alloc_info.sType = VK_STRUCTURE_TYPE_MEMORY_ALLOCATE_INFO;
                 alloc_info.allocationSize = mem_requirements.size;
-                alloc_info.memoryTypeIndex = index;
+                alloc_info.memoryTypeIndex = i;
                 return alloc_info;
             }
         }      
-        sendLog(instance->log, LogType::Error, LogFrom::Vulkan, "failed to find suitable memory type! memoryTypeBits="+std::to_string(mem_requirements.memoryTypeBits));
+        sendLog(instance->log, LogType::Error, "failed to find suitable memory type! memoryTypeBits="+std::to_string(mem_requirements.memoryTypeBits));
         return {};
     }
 
@@ -37,7 +36,6 @@ namespace PWEngine::GPU
 
         VkPhysicalDeviceMemoryProperties mem_properties;
         vkGetPhysicalDeviceMemoryProperties(instance->self->adapter, &mem_properties);
-        uint32_t index;
         for (uint32_t i = 0; i < mem_properties.memoryTypeCount; ++i) 
         {
             if ((mem_requirements.memoryTypeBits & (1 << i)) && (mem_properties.memoryTypes[i].propertyFlags & properties) == properties)
@@ -45,11 +43,11 @@ namespace PWEngine::GPU
                 VkMemoryAllocateInfo alloc_info{};
                 alloc_info.sType = VK_STRUCTURE_TYPE_MEMORY_ALLOCATE_INFO;
                 alloc_info.allocationSize = mem_requirements.size;
-                alloc_info.memoryTypeIndex = index;
+                alloc_info.memoryTypeIndex = i;
                 return alloc_info;
             }
         }      
-        sendLog(instance->log, LogType::Error, LogFrom::Vulkan, "failed to find suitable memory type! memoryTypeBits="+std::to_string(mem_requirements.memoryTypeBits));
+        sendLog(instance->log, LogType::Error, "failed to find suitable memory type! memoryTypeBits="+std::to_string(mem_requirements.memoryTypeBits));
         return {};
     }
 

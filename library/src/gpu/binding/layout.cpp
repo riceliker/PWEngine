@@ -58,28 +58,28 @@ namespace PWEngine::GPU
         std::array<VkDescriptorPoolSize, 8> pool_sizes{};
 
         pool_sizes[0].type = VK_DESCRIPTOR_TYPE_UNIFORM_BUFFER;
-        pool_sizes[0].descriptorCount = flight_fences_index_counts * this->binding_type_count[0];
+        pool_sizes[0].descriptorCount = this->binding_type_count[0];
 
         pool_sizes[1].type = VK_DESCRIPTOR_TYPE_UNIFORM_BUFFER_DYNAMIC;
-        pool_sizes[1].descriptorCount = flight_fences_index_counts * this->binding_type_count[1];
+        pool_sizes[1].descriptorCount = this->binding_type_count[1];
 
         pool_sizes[2].type = VK_DESCRIPTOR_TYPE_UNIFORM_TEXEL_BUFFER;
-        pool_sizes[2].descriptorCount = flight_fences_index_counts * this->binding_type_count[2];
+        pool_sizes[2].descriptorCount = this->binding_type_count[2];
 
         pool_sizes[3].type = VK_DESCRIPTOR_TYPE_STORAGE_BUFFER;
-        pool_sizes[3].descriptorCount = flight_fences_index_counts * this->binding_type_count[3];
+        pool_sizes[3].descriptorCount = this->binding_type_count[3];
 
         pool_sizes[4].type = VK_DESCRIPTOR_TYPE_STORAGE_BUFFER_DYNAMIC;
-        pool_sizes[4].descriptorCount = flight_fences_index_counts * this->binding_type_count[4];
+        pool_sizes[4].descriptorCount = this->binding_type_count[4];
 
         pool_sizes[5].type = VK_DESCRIPTOR_TYPE_STORAGE_TEXEL_BUFFER;
-        pool_sizes[5].descriptorCount = flight_fences_index_counts * this->binding_type_count[5];
+        pool_sizes[5].descriptorCount = this->binding_type_count[5];
 
         pool_sizes[6].type = VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER;
-        pool_sizes[6].descriptorCount = flight_fences_index_counts * this->binding_type_count[6];
+        pool_sizes[6].descriptorCount = this->binding_type_count[6];
 
         pool_sizes[7].type = VK_DESCRIPTOR_TYPE_SAMPLED_IMAGE;
-        pool_sizes[7].descriptorCount = flight_fences_index_counts * this->binding_type_count[7];
+        pool_sizes[7].descriptorCount = this->binding_type_count[7];
 
         VkDescriptorPoolCreateInfo poolInfo{};
         poolInfo.sType = VK_STRUCTURE_TYPE_DESCRIPTOR_POOL_CREATE_INFO;
@@ -88,7 +88,7 @@ namespace PWEngine::GPU
         poolInfo.maxSets = 8;
 
         if (vkCreateDescriptorPool(this->p_instance->self->device, &poolInfo, nullptr, &descriptorPool) != VK_SUCCESS) 
-            sendLog(this->p_instance->log, LogType::Error, LogFrom::Vulkan, "failed to create descriptor pool!");
+            sendLog(this->p_instance->log, LogType::Error, "failed to create descriptor pool!");
 
         this->self->descriptor_pool = descriptorPool;
     }
@@ -158,7 +158,7 @@ namespace PWEngine::GPU
         descriptor_set.pBindings = layout_bindings.data();
 
         if (vkCreateDescriptorSetLayout(this->p_instance->self->device, &descriptor_set, nullptr, &descriptor_set_layout) != VK_SUCCESS)
-            sendLog(this->p_instance->log, LogType::Error, LogFrom::Vulkan, "failed to create descriptor set layout!");
+            sendLog(this->p_instance->log, LogType::Error,"failed to create descriptor set layout!");
         this->self->descriptor_set_layout = descriptor_set_layout;  
     }
 }

@@ -47,13 +47,6 @@ namespace PWEngine::GPU
 
         std::vector<const char*> extensions(glfw_extensions, glfw_extensions + glfw_extension_count);
 
-        printf("\n\n\n");
-        printf("glfwVulkanSupported = %d\n", glfwVulkanSupported());
-        printf("sizeof:%zu\n", extensions.size());
-        for (auto c : extensions ) {
-            printf("----------------------%s\n", c);
-        }
-
         extensions.push_back(VK_KHR_SURFACE_EXTENSION_NAME);
         if (info.is_debug)
         {
@@ -90,7 +83,7 @@ namespace PWEngine::GPU
                 }
                 if (!layer_found)
                 {
-                    sendLog(this->log, LogType::Warn, LogFrom::Vulkan, "validation layers requested, but not available!");
+                    sendLog(this->log, LogType::Warn, "validation layers requested, but not available!");
                     this->is_debug = false;
                 }
             }
@@ -113,13 +106,14 @@ namespace PWEngine::GPU
         }
         /* make instance */
         if (vkCreateInstance(&instance_create_info, nullptr, &instance) != VK_SUCCESS)
-            sendLog(this->log, LogType::Error, LogFrom::Vulkan, "failed to create instance!");
+            sendLog(this->log, LogType::Error, "failed to create instance!");
 
         this->self->instance = instance;
     }
 
     GPUInstance::~GPUInstance()
     {
+        vkDeviceWaitIdle(this->self->device);
         if (this->is_debug) 
         {
             destroyDebugUtilsMessengerEXT(this->self->instance, this->self->debug_messenger, nullptr);

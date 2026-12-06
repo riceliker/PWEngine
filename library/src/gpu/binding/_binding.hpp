@@ -2,7 +2,7 @@
 // Copyright (C) 2026 riceliker and all contributors
 
 #pragma once
-#include "pwengine/gpu.hpp"
+#include "PWEngine/backend/gpu.hpp"
 #include <vulkan/vulkan.h>
 
 namespace PWEngine::GPU
@@ -15,6 +15,6 @@ namespace PWEngine::GPU
 
     struct Binding::Impl
     {
-        std::array<VkDescriptorSet, flight_fences_index_counts> layout;
+        VkDescriptorSet layout;
     };
 }

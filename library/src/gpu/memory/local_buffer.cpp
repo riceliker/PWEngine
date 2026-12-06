@@ -1,5 +1,6 @@
 #include "_memory.hpp"
 #include <cstddef>
+#include <cstdio>
 #include <memory>
 namespace PWEngine::GPU 
 {
@@ -18,11 +19,11 @@ namespace PWEngine::GPU
         staging_buffer_info.usage = VK_BUFFER_USAGE_TRANSFER_SRC_BIT;
         staging_buffer_info.sharingMode = VK_SHARING_MODE_EXCLUSIVE;
         if (vkCreateBuffer(p_instance->self->device, &staging_buffer_info, nullptr, &staging_buffer) != VK_SUCCESS) 
-            sendLog(p_instance->log, LogType::Error, LogFrom::Vulkan, "failed to allocate buffer memory!");
+            sendLog(p_instance->log, LogType::Error, "failed to allocate buffer memory!");
         
         VkMemoryAllocateInfo staging_alloc_info = getBufferAllocatorInfo(p_instance, staging_buffer, VK_MEMORY_PROPERTY_HOST_VISIBLE_BIT | VK_MEMORY_PROPERTY_HOST_COHERENT_BIT);
         if (vkAllocateMemory(p_instance->self->device, &staging_alloc_info, nullptr, &staging_memory) != VK_SUCCESS) 
-            sendLog(p_instance->log, LogType::Error, LogFrom::Vulkan, "failed to allocate buffer memory!");
+            sendLog(p_instance->log, LogType::Error, "failed to allocate buffer memory!");
         vkBindBufferMemory(p_instance->self->device, staging_buffer, staging_memory, 0);
 
         /* copy data */
@@ -41,11 +42,11 @@ namespace PWEngine::GPU
         buffer_info.usage = getBufferUsage(usage) | VK_BUFFER_USAGE_TRANSFER_DST_BIT;
         buffer_info.sharingMode = VK_SHARING_MODE_EXCLUSIVE;
         if (vkCreateBuffer(p_instance->self->device, &buffer_info, nullptr, &buffer) != VK_SUCCESS) 
-            sendLog(p_instance->log, LogType::Error, LogFrom::Vulkan, "failed to allocate buffer memory!");
+            sendLog(p_instance->log, LogType::Error, "failed to allocate buffer memory!");
         
         VkMemoryAllocateInfo alloc_info = getBufferAllocatorInfo(p_instance, buffer, VK_MEMORY_PROPERTY_DEVICE_LOCAL_BIT);
         if (vkAllocateMemory(p_instance->self->device, &alloc_info, nullptr, &memory) != VK_SUCCESS) 
-            sendLog(p_instance->log, LogType::Error, LogFrom::Vulkan, "failed to allocate buffer memory!");
+            sendLog(p_instance->log, LogType::Error, "failed to allocate buffer memory!");
         vkBindBufferMemory(p_instance->self->device, buffer, memory, 0);
 
         copyBufferCommand(p_instance, staging_buffer, buffer, {0, 0, size});
@@ -72,11 +73,11 @@ namespace PWEngine::GPU
         buffer_info.usage = getBufferUsage(usage) | VK_BUFFER_USAGE_TRANSFER_DST_BIT;
         buffer_info.sharingMode = VK_SHARING_MODE_EXCLUSIVE;
         if (vkCreateBuffer(p_instance->self->device, &buffer_info, nullptr, &buffer) != VK_SUCCESS) 
-            sendLog(p_instance->log, LogType::Error, LogFrom::Vulkan, "failed to allocate buffer memory!");
+            sendLog(p_instance->log, LogType::Error, "failed to allocate buffer memory!");
         
         VkMemoryAllocateInfo alloc_info = getBufferAllocatorInfo(p_instance, buffer, VK_MEMORY_PROPERTY_DEVICE_LOCAL_BIT);
         if (vkAllocateMemory(p_instance->self->device, &alloc_info, nullptr, &memory) != VK_SUCCESS) 
-            sendLog(p_instance->log, LogType::Error, LogFrom::Vulkan, "failed to allocate buffer memory!");
+            sendLog(p_instance->log, LogType::Error, "failed to allocate buffer memory!");
         vkBindBufferMemory(p_instance->self->device, buffer, memory, 0);
 
         copyBufferCommand(p_instance, local_buffer->self->buffer, buffer, {0, 0, local_buffer->self->size});

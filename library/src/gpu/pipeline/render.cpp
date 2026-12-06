@@ -71,9 +71,9 @@ namespace PWEngine::GPU
         std::optional<VkShaderModule> frag_shader_module_maybe = createShaderModule(info.fragment_shader_code, this->p_instance->self->device);
 
         if (!vert_shader_module_maybe.has_value()) 
-            sendLog(this->p_instance->log, LogType::Error, LogFrom::Vulkan, "Can not read Vertex Shader.");
+            sendLog(this->p_instance->log, LogType::Error, "Can not read Vertex Shader.");
         if (!frag_shader_module_maybe.has_value())
-            sendLog(this->p_instance->log, LogType::Error, LogFrom::Vulkan, "Can not read Fragment Shader.");
+            sendLog(this->p_instance->log, LogType::Error, "Can not read Fragment Shader.");
 
         VkPipelineShaderStageCreateInfo vertex_shader_stage_info{};
         vertex_shader_stage_info.sType = VK_STRUCTURE_TYPE_PIPELINE_SHADER_STAGE_CREATE_INFO;
@@ -191,7 +191,7 @@ namespace PWEngine::GPU
                     stage = VK_SHADER_STAGE_FRAGMENT_BIT;
                 break;
                 case ShaderType::Compute:
-                    sendLog(this->p_instance->log, LogType::Error, LogFrom::Vulkan, "You can not registry compute only binding in graphic pipeline.");
+                    sendLog(this->p_instance->log, LogType::Error, "You can not registry compute only binding in graphic pipeline.");
                 break;
                 case ShaderType::VertexFragment:
                     stage = VK_SHADER_STAGE_VERTEX_BIT | VK_SHADER_STAGE_FRAGMENT_BIT;
@@ -225,7 +225,7 @@ namespace PWEngine::GPU
 
         VkPipelineLayout pipeline_layout;
         if (vkCreatePipelineLayout(this->p_instance->self->device, &pipeline_layout_info, nullptr, &pipeline_layout) != VK_SUCCESS) {
-            sendLog(this->p_instance->log, LogType::Error, LogFrom::Vulkan, "failed to create pipeline layout!");
+            sendLog(this->p_instance->log, LogType::Error, "failed to create pipeline layout!");
         }
         this->self->pipeline_layout = pipeline_layout;
         pipeline_info.layout = pipeline_layout;
@@ -299,64 +299,63 @@ namespace PWEngine::GPU
 
         /* --- Color Blending --- */
         std::vector<VkPipelineColorBlendAttachmentState> color_blend_attachments;
+        VkPipelineColorBlendStateCreateInfo color_blending{};
+
         if (info.color_blend.has_value())
         {
             auto color_blend = info.color_blend.value();
-            
+            color_blend_attachments.reserve(color_blend.op.size());
+
             for (const auto& level : color_blend.op)
             {
-                VkPipelineColorBlendAttachmentState color_blend_attachment{};
-                color_blend_attachment.blendEnable = VK_TRUE;
-
-                color_blend_attachment.colorWriteMask = 
+                VkPipelineColorBlendAttachmentState att{};
+                att.blendEnable = VK_TRUE;
+                att.colorWriteMask = 
                     ((level.write_mask.x)? VK_COLOR_COMPONENT_R_BIT: 0) |
                     ((level.write_mask.y)? VK_COLOR_COMPONENT_G_BIT: 0) |
                     ((level.write_mask.z)? VK_COLOR_COMPONENT_B_BIT: 0) |
-                    ((level.write_mask.w)? VK_COLOR_COMPONENT_A_BIT: 0) ;
+                    ((level.write_mask.w)? VK_COLOR_COMPONENT_A_BIT: 0);
                 
-                color_blend_attachment.colorBlendOp = ToVulkanEnumBlendOp(level.color_op);
-                color_blend_attachment.srcColorBlendFactor = ToVulkanEnumBlendFactor(level.color_src);
-                color_blend_attachment.dstColorBlendFactor = ToVulkanEnumBlendFactor(level.color_dst);
+                att.colorBlendOp = ToVulkanEnumBlendOp(level.color_op);
+                att.srcColorBlendFactor = ToVulkanEnumBlendFactor(level.color_src);
+                att.dstColorBlendFactor = ToVulkanEnumBlendFactor(level.color_dst);
 
-                color_blend_attachment.alphaBlendOp = ToVulkanEnumBlendOp(level.alpha_op);
-                color_blend_attachment.srcAlphaBlendFactor = ToVulkanEnumBlendFactor(level.alpha_src);
-                color_blend_attachment.dstAlphaBlendFactor = ToVulkanEnumBlendFactor(level.alpha_dst);
+                att.alphaBlendOp = ToVulkanEnumBlendOp(level.alpha_op);
+                att.srcAlphaBlendFactor = ToVulkanEnumBlendFactor(level.alpha_src);
+                att.dstAlphaBlendFactor = ToVulkanEnumBlendFactor(level.alpha_dst);
 
-                color_blend_attachments.push_back(color_blend_attachment);
+                color_blend_attachments.push_back(att);
             }
 
-            VkPipelineColorBlendStateCreateInfo color_blending{};
             color_blending.sType = VK_STRUCTURE_TYPE_PIPELINE_COLOR_BLEND_STATE_CREATE_INFO;
             color_blending.logicOpEnable = VK_FALSE;
             color_blending.logicOp = VK_LOGIC_OP_COPY;
-            color_blending.attachmentCount = color_blend_attachments.size();
+            color_blending.attachmentCount = static_cast<uint32_t>(color_blend_attachments.size());
             color_blending.pAttachments = color_blend_attachments.data();
             color_blending.blendConstants[0] = color_blend.constant.x;
             color_blending.blendConstants[1] = color_blend.constant.y;
             color_blending.blendConstants[2] = color_blend.constant.z;
             color_blending.blendConstants[3] = color_blend.constant.w;
-
-            pipeline_info.pColorBlendState = &color_blending;
         }
         else 
         {
-            VkPipelineColorBlendAttachmentState color_blend_attachment{};
-            color_blend_attachment.colorWriteMask = VK_COLOR_COMPONENT_R_BIT | VK_COLOR_COMPONENT_G_BIT | VK_COLOR_COMPONENT_B_BIT | VK_COLOR_COMPONENT_A_BIT;
-            color_blend_attachment.blendEnable = VK_FALSE;
+            VkPipelineColorBlendAttachmentState att{};
+            att.colorWriteMask = VK_COLOR_COMPONENT_R_BIT | VK_COLOR_COMPONENT_G_BIT | VK_COLOR_COMPONENT_B_BIT | VK_COLOR_COMPONENT_A_BIT;
+            att.blendEnable = VK_FALSE;
+            color_blend_attachments.clear();
+            color_blend_attachments.push_back(att);
 
-            VkPipelineColorBlendStateCreateInfo color_blending{};
             color_blending.sType = VK_STRUCTURE_TYPE_PIPELINE_COLOR_BLEND_STATE_CREATE_INFO;
             color_blending.logicOpEnable = VK_FALSE;
             color_blending.logicOp = VK_LOGIC_OP_COPY;
             color_blending.attachmentCount = 1;
-            color_blending.pAttachments = &color_blend_attachment;
-            color_blending.blendConstants[0] = 0;
-            color_blending.blendConstants[1] = 0;
-            color_blending.blendConstants[2] = 0;
-            color_blending.blendConstants[3] = 0;
-
-            pipeline_info.pColorBlendState = &color_blending;
+            color_blending.pAttachments = color_blend_attachments.data();
+            color_blending.blendConstants[0] = 0.0f;
+            color_blending.blendConstants[1] = 0.0f;
+            color_blending.blendConstants[2] = 0.0f;
+            color_blending.blendConstants[3] = 0.0f;
         }
+        pipeline_info.pColorBlendState = &color_blending;
 
         /* --- Depth Stencil --- */
         VkPipelineDepthStencilStateCreateInfo depth_stencil{};
@@ -401,7 +400,7 @@ namespace PWEngine::GPU
         pipeline_info.basePipelineHandle = VK_NULL_HANDLE;
         VkPipeline graphics_pipeline;
         if (vkCreateGraphicsPipelines(this->p_instance->self->device, VK_NULL_HANDLE, 1, &pipeline_info, nullptr, &graphics_pipeline) != VK_SUCCESS)
-            sendLog(this->p_instance->log, LogType::Error, LogFrom::Vulkan, "failed to create graphics pipeline!");
+            sendLog(this->p_instance->log, LogType::Error, "failed to create graphics pipeline!");
 
         for (auto shader_module : shader_module)
         {

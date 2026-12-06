@@ -1,5 +1,4 @@
-#include "pwengine/audio.hpp"
-#include "pwengine/utils.hpp"
+#include "PWEngine/backend/audio.hpp"
 
 #include <AL/alc.h>
 #include <AL/al.h>
@@ -29,7 +28,7 @@ namespace PWEngine::Audio
         } else if (audio->channels == 2 && audio->bits_per_sample == 16) {
             format = AL_FORMAT_STEREO16;
         } else {
-            sendLog(this->p_instance->log, LogType::Warn, LogFrom::Audio, "Error Audio Format.");
+            sendLog(this->p_instance->log, LogType::Warn, "Error Audio Format.");
         }
 
         alBufferData(this->buffer_id, format, audio->data.data(), audio->data.size(), audio->sample_rate);

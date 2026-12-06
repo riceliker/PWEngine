@@ -31,19 +31,12 @@ glfw_header=/opt/homebrew/opt/GLFW/include
 vulkan_header=/opt/homebrew/opt/vulkan-headers/include
 shaderc_header=/opt/homebrew/opt/shaderc/include
 openal_soft_header=/opt/homebrew/opt/openal-soft/include
-mujs_header=/opt/homebrew/opt/mujs/include
 # library
 
-# glfw_library=/opt/homebrew/opt/GLFW/lib/libglfw3.a
-# shaderc_library=/opt/homebrew/opt/shaderc/lib/libshaderc_shared.dylib
-# vulkan_library=/opt/homebrew/opt/vulkan-loader/lib/libvulkan.dylib
-# openal_soft_library=/opt/homebrew/opt/openal-soft/lib/libopenal.dylib
-mujs_library=/opt/homebrew/opt/mujs/lib/libmujs.a
-
-glfw_library=./build/libglfw3.a
-shaderc_library=./build/libshaderc_shared.dylib
-vulkan_library=./build/libvulkan.dylib
-openal_soft_library=./build/libopenal.dylib
+glfw_library=/opt/homebrew/opt/GLFW/lib/libglfw.dylib
+shaderc_library=/opt/homebrew/opt/shaderc/lib/libshaderc_shared.dylib
+vulkan_library=/opt/homebrew/opt/vulkan-loader/lib/libvulkan.dylib
+openal_soft_library=/opt/homebrew/opt/openal-soft/lib/libopenal.dylib
 # if macos
 molten_vk_header=/opt/homebrew/opt/molten-vk/include
-molten_vk_library=./build/libMoltenVK.dylib
+molten_vk_library=/opt/homebrew/opt/molten-vk/lib/libMoltenVK.dylib

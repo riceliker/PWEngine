@@ -60,7 +60,6 @@ namespace PWEngine::GPU
 
         if (result.GetCompilationStatus() != shaderc_compilation_status_success) 
         {
-            printf("%s", result.GetErrorMessage().c_str());
             return std::nullopt;
         }
 

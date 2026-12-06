@@ -10,7 +10,7 @@
 #include <vulkan/vulkan_beta.h>
 #endif
 /* header */
-#include "pwengine/gpu.hpp"
+#include "PWEngine/backend/gpu.hpp"
 #include "gpu/instance/_instance.hpp"
 /* std library */
 #include <cstddef>
@@ -91,7 +91,7 @@ namespace PWEngine::GPU
         image_info.flags = 0; // Optional
 
         if (vkCreateImage(instance->self->device, &image_info, nullptr, &image) != VK_SUCCESS) 
-            sendLog(instance->log, LogType::Error, LogFrom::Vulkan, "failed to create image!");
+            sendLog(instance->log, LogType::Error, "failed to create image!");
         
         VkMemoryRequirements mem_requirements;
         vkGetImageMemoryRequirements(instance->self->device, image, &mem_requirements);
@@ -104,7 +104,7 @@ namespace PWEngine::GPU
             if ((mem_requirements.memoryTypeBits & (1 << index)) && (mem_properties.memoryTypes[index].propertyFlags & info.properties) == info.properties)
                 goto get_memory_type_index_success;
         }
-        sendLog(instance->log, LogType::Error, LogFrom::Vulkan, "failed to find suitable memory type!");
+        sendLog(instance->log, LogType::Error, "failed to find suitable memory type!");
         return std::nullopt;
         get_memory_type_index_success:
         VkMemoryAllocateInfo alloc_info{};
@@ -113,7 +113,7 @@ namespace PWEngine::GPU
         alloc_info.memoryTypeIndex = index;
         
         if (vkAllocateMemory(instance->self->device, &alloc_info, nullptr, &memory) != VK_SUCCESS) 
-            sendLog(instance->log, LogType::Error, LogFrom::Vulkan, "failed to allocate buffer memory!");
+            sendLog(instance->log, LogType::Error, "failed to allocate buffer memory!");
 
         vkBindImageMemory(instance->self->device, image, memory, 0);
         return std::make_tuple(image, memory);
