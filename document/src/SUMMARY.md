@@ -5,9 +5,8 @@
     - [Device](./1_introduction/2_device.md)
 
 - [Tutorials]()
-    - [A Shot Game Demo](./2_tutorials/)
-        - [Create Window]()
-        - [Set Render Instance]()
-        - []
+    - [1.1A Shot Game Demo](./2_tutorials/_tutorials.md)
+        - [1.1.1Create Window](./2_tutorials/1_shot_game_demo/_1_shit_game_demo.md)
+        
 
 - [API Document]()

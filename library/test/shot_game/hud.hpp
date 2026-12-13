@@ -1,5 +1,5 @@
-#include "PWEngine/file/tga.hpp"
-#include "PWEngine/backend/gpu.hpp"
+#include "PWEngineFile/tga.hpp"
+#include "PWEngineCore/backend/gpu.hpp"
 #include <cstddef>
 #include <cstdint>
 #include <cstring>
@@ -101,7 +101,7 @@ struct HUDPipeline
 
         this->binding = this->layout->createBinding();
 
-        auto [image, image_err] = PWEngine::TGA::TgaFile("./assets/public/crosshair.tga");
+        auto [image, image_err] = PWEngine::TGA::load("./assets/public/crosshair.tga");
         PWEngine::sendLog(this->p_instance->log, PWEngine::LogType::Debug, std::format("Open obj file: Path:{}, Result: {}", "./assets/public/crosshair.tga", static_cast<uint8_t>(image_err)));
         this->image = std::make_unique<PWEngine::GPU::GPUImage>(instance, image.get(), true, false);
         this->image_view = std::make_unique<PWEngine::GPU::GPUImageView>(this->image.get());

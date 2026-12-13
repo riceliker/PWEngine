@@ -1,7 +1,8 @@
-#include "PWEngine/backend/window.hpp"
-#include "PWEngine/file/tga.hpp"
-#include "PWEngine/backend/gpu.hpp"
-#include "PWEngine/file/obj.hpp"
+#include "PWEngineCore/backend/app.hpp"
+#include "PWEngineCore/backend/window.hpp"
+#include "PWEngineFile/tga.hpp"
+#include "PWEngineCore/backend/gpu.hpp"
+#include "PWEngineFile/obj.hpp"
 #include <cstddef>
 #include <cstdint>
 #include <cstring>
@@ -89,7 +90,7 @@ struct Mesh3D
         this->index_buffer = std::make_unique<PWEngine::GPU::GPULocalBuffer>(p_instance, PWEngine::GPU::BufferUsage::index,sizeof(uint32_t) * model->indices.size(), model->indices.data());
         this->vertex_count = model->vertices.size();
 
-        auto [image, image_err] = PWEngine::TGA::TgaFile(texture_path);
+        auto [image, image_err] = PWEngine::TGA::load(texture_path);
         PWEngine::sendLog(this->p_instance->log, PWEngine::LogType::Debug, std::format("Open tga file: Path:{}, Result: {}", texture_path, static_cast<uint8_t>(image_err)));
         this->image = std::make_unique<PWEngine::GPU::GPUImage>(p_instance, image.get(), true, true);
 
@@ -140,7 +141,7 @@ struct Camera
         this->binding = this->layout->createBinding();
         this->binding->update(0, {uniform_camera_buffer.get()});
     }
-    void updateCamera(PWEngine::GPU::WindowContext* window, PWEngine::GPU::RenderResult* result)
+    void updateCamera(PWEngine::App::WindowContext* window, PWEngine::GPU::RenderResult* result)
     {       
         if (window->currect_input->is_window_hover && window->currect_input->curr_key[static_cast<uint8_t>(PWEngine::Window::Key::M_Left)])
         {
