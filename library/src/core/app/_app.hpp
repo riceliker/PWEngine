@@ -17,7 +17,7 @@
 namespace PWEngine::App
 {
 
-    struct WindowContext::Swapchain
+    struct WindowProcess::Swapchain
     {   
         VkSurfaceKHR surface;
         VkSwapchainKHR swapchain;

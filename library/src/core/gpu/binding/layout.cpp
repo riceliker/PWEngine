@@ -7,7 +7,7 @@
 #include <vector>
 namespace PWEngine::GPU
 {
-    BindingLayout::BindingLayout(GPUInstance* instance, std::vector<BindingInfo> binding_info) : self(std::make_unique<Impl>())
+    DescriptorLayout::DescriptorLayout(GPUInstance* instance, std::vector<DescriptorInfo> binding_info) : self(std::make_unique<Impl>())
     {
         this->p_instance = instance;
         this->binding_infos = std::move(binding_info);
@@ -16,12 +16,12 @@ namespace PWEngine::GPU
         this->createLayout();
     }
 
-    BindingLayout::~BindingLayout()
+    DescriptorLayout::~DescriptorLayout()
     {
         
     }
 
-    void BindingLayout::createPool()
+    void DescriptorLayout::createPool()
     {
         for (const auto& buffer_info : this->binding_infos)
         {
@@ -93,7 +93,7 @@ namespace PWEngine::GPU
         this->self->descriptor_pool = descriptorPool;
     }
 
-    void BindingLayout::createLayout()
+    void DescriptorLayout::createLayout()
     {
         VkDescriptorSetLayout descriptor_set_layout;
         

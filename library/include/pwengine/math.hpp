@@ -1,5 +1,28 @@
-// SPDX-License-Identifier: LGPL-3.0-or-later
-// Copyright (C) 2026 riceliker and all contributors
+// SPDX-License-Identifier: MIT
+// Copyright (C) 2026 riceliker
+/*
+MIT License 
+
+Copyright (c) 2026 riceliker
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+*/
 #pragma once
 #include <algorithm>
 #include <array>
@@ -107,50 +130,74 @@ namespace PWEngine
     }
 
     template<typename T>
-    struct Vec2
+    struct Size2
     {
         T x; T y;
-        Vec2(T x, T y):x(x), y(y){}
-        Vec2(){}
+        Size2(T x, T y):x(x), y(y){}
+        Size2(){}
     };
 
     template<typename T>
-    inline constexpr Vec2<T> operator+(Vec2<T> a, Vec2<T> b) noexcept
+    struct Size3
+    {
+        T x; T y; T z;
+        Size3(T x, T y, T z):x(x), y(y), z(z){}
+        Size3(){};
+    };
+
+    template<typename T>
+    struct Size4
+    {
+        T x; T y; T z; T w;
+        Size4(T x, T y, T z, T w): x(x), y(y), z(z), w(w){}
+        Size4(){};
+    };
+
+    struct Color
+    {
+        uint8_t r; uint8_t g; uint8_t b; uint8_t a;
+    };
+
+    struct Vec2
+    {
+        float x; float y;
+        Vec2(float x, float y):x(x), y(y){}
+        Vec2(){}
+    };
+
+    inline constexpr Vec2 operator+(Vec2 a, Vec2 b) noexcept
     {
         return {a.x + b.x, a.y + b.y};
     }
 
-    template<typename T>
-    inline constexpr Vec2<T> operator-(Vec2<T> a, Vec2<T> b) noexcept
+    inline constexpr Vec2 operator-(Vec2 a, Vec2 b) noexcept
     {
         return {a.x - b.x, a.y - b.y};
     }
 
-    template<typename T>
     struct Vec3
     {
-        T x; T y; T z;
-        Vec3(T x, T y, T z):x(x), y(y), z(z){}
+        float x; float y; float z;
+        Vec3(float x, float y, float z):x(x), y(y), z(z){}
         Vec3(){};
     };
 
-    inline constexpr Vec3<float> operator+(Vec3<float> a, Vec3<float> b) noexcept
+    inline constexpr Vec3 operator+(Vec3 a, Vec3 b) noexcept
     {
         return {a.x + b.x, a.y + b.y, a.z + b.z};
     }
 
-    inline constexpr Vec3<float> operator-(Vec3<float> a, Vec3<float> b) noexcept
+    inline constexpr Vec3 operator-(Vec3 a, Vec3 b) noexcept
     {
         return {a.x - b.x, a.y - b.y, a.z - b.z};
     }
 
-
-    inline constexpr Vec3<float> operator*(float a, Vec3<float> b) noexcept
+    inline constexpr Vec3 operator*(float a, Vec3 b) noexcept
     {
         return {a * b.x, a * b.y, a * b.z};
     }
 
-    inline constexpr Vec3<float> cross(Vec3<float> a, Vec3<float> b) noexcept
+    inline constexpr Vec3 cross(Vec3 a, Vec3 b) noexcept
     {
         return {
             a.y * b.z - a.z * b.y,
@@ -159,26 +206,25 @@ namespace PWEngine
         };
     }
 
-    inline constexpr float dot(Vec3<float> a, Vec3<float> b) noexcept
+    inline constexpr float dot(Vec3 a, Vec3 b) noexcept
     {
         return a.x*b.x + a.y*b.y + a.z*b.z;
     }
 
-    inline constexpr Vec3<float> normal(Vec3<float> v) noexcept
+    inline constexpr Vec3 normal(Vec3 v) noexcept
     {
         float len = sqrt(dot(v, v));
         return { v.x / len, v.y / len, v.z / len };
     }
 
-    template<typename T>
     struct Vec4
     {
-        T x; T y; T z; T w;
-        Vec4(T x, T y, T z, T w): x(x), y(y), z(z), w(w){}
+        float x; float y; float z; float w;
+        Vec4(float x, float y, float z, float w): x(x), y(y), z(z), w(w){}
         Vec4(){};
     };
 
-    inline constexpr Vec4<float> euler2quat(Vec3<float> euler) noexcept
+    inline constexpr Vec4 euler2quat(Vec3 euler) noexcept
     {
         float cx = std::cos(euler.x * 0.5f);
         float sx = std::sin(euler.x * 0.5f);
@@ -195,9 +241,9 @@ namespace PWEngine
         };
     };  
 
-    inline constexpr Vec3<float> quat2euler(const Vec4<float> quat) noexcept
+    inline constexpr Vec3 quat2euler(const Vec4 quat) noexcept
     {
-        Vec3<float> e{};
+        Vec3 e{};
         float x = quat.x;
         float y = quat.y;
         float z = quat.z;
@@ -223,9 +269,9 @@ namespace PWEngine
         return e;
     }
 
-    inline constexpr Vec4<float> quat_mul(const Vec4<float>& a, const Vec4<float>& b) noexcept
+    inline constexpr Vec4 quat_mul(const Vec4& a, const Vec4& b) noexcept
     {
-        Vec4<float> r;
+        Vec4 r;
         r.w = a.w*b.w - a.x*b.x - a.y*b.y - a.z*b.z;
         r.x = a.w*b.x + a.x*b.w + a.y*b.z - a.z*b.y;
         r.y = a.w*b.y - a.x*b.z + a.y*b.w + a.z*b.x;
@@ -233,7 +279,7 @@ namespace PWEngine
         return r;
     }
 
-    inline constexpr Vec4<float> quat_normalize(Vec4<float> q) noexcept
+    inline constexpr Vec4 quat_normalize(Vec4 q) noexcept
     {
         float len_sq = q.x*q.x + q.y*q.y + q.z*q.z + q.w*q.w;
         float len = std::sqrt(len_sq);
@@ -275,8 +321,7 @@ namespace PWEngine
         return out;
     }
 
-
-    constexpr Mat4 translate(Vec3<float> v) noexcept
+    constexpr Mat4 translate(Vec3 v) noexcept
     {
         Mat4 m = Mat4(1);
         m.rc(0,3) = v.x;
@@ -285,7 +330,7 @@ namespace PWEngine
         return m;
     }
 
-    constexpr Mat4 scale(Vec3<float> v) noexcept
+    constexpr Mat4 scale(Vec3 v) noexcept
     {
         Mat4 m = Mat4(1);
         m.rc(0,0) = v.x;
@@ -294,7 +339,7 @@ namespace PWEngine
         return m;
     }
 
-    inline constexpr Mat4 rotate(float rad, Vec3<float> axis) noexcept
+    inline constexpr Mat4 rotate(float rad, Vec3 axis) noexcept
     {
         Mat4 rot = Mat4(1);
         float x = axis.x; float y = axis.y; float z = axis.z;
@@ -305,13 +350,13 @@ namespace PWEngine
         return rot;
     }
 
-    inline constexpr Mat4 rotate(Mat4 left, float rad, Vec3<float> axis)
+    inline constexpr Mat4 rotate(Mat4 left, float rad, Vec3 axis)
     {
         auto mat4 = rotate(rad, axis);
         return left * mat4;
     }
     
-    inline constexpr Mat4 transform(Vec3<float> p, Vec3<float> s, const Vec4<float> r) noexcept
+    inline constexpr Mat4 transform(Vec3 p, Vec3 s, const Vec4 r) noexcept
     {
         Mat4 mat = Mat4(1);
         /* rotate */
@@ -332,31 +377,31 @@ namespace PWEngine
         return mat;
     }
 
-    inline constexpr Mat4 look(Vec3<float> view, Vec3<float> center, Vec3<float> world) noexcept
+    inline constexpr Mat4 look(Vec3 view, Vec3 center, Vec3 world) noexcept
     {
-        Vec3<float> f = normal(center - view);
-        Vec3<float> fh = Vec3<float>(f.x , f.y , 0);
-        Vec3<float> r = cross(fh, world);
+        Vec3 f = normal(center - view);
+        Vec3 fh = Vec3(f.x , f.y , 0);
+        Vec3 r = cross(fh, world);
 
         float lenSq = dot(r, r);
         if (lenSq < 1e-8f)
         {
-            r = cross(f, Vec3<float>{1.0f, 0.0f, 0.0f});
+            r = cross(f, Vec3{1.0f, 0.0f, 0.0f});
             lenSq = dot(r, r);
             if (lenSq < 1e-8f)
-                r = cross(f, Vec3<float>{0.0f, 1.0f, 0.0f});
+                r = cross(f, Vec3{0.0f, 1.0f, 0.0f});
         }
         r = normal(r);
 
-        Vec3<float> u = cross(f, r);
-        u = Vec3<float>(-u.x, -u.y, -u.z);
+        Vec3 u = cross(f, r);
+        u = Vec3(-u.x, -u.y, -u.z);
 
         Mat4 R = Mat4(1);
         R.rc(0,0) = r.x; R.rc(0,1) = r.y; R.rc(0,2) = r.z;
         R.rc(1,0) = u.x; R.rc(1,1) = u.y; R.rc(1,2) = u.z;
         R.rc(2,0) = f.x; R.rc(2,1) = f.y; R.rc(2,2) = f.z;
 
-        Mat4 T = translate(Vec3<float>(-view.x, -view.y, -view.z));
+        Mat4 T = translate(Vec3(-view.x, -view.y, -view.z));
         return R * T;
     }
 

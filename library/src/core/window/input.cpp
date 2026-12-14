@@ -145,7 +145,7 @@ namespace PWEngine::Window
     void WindowManager::update()
     {
         glfwPollEvents();
-        WindowProcess* focused_window = this->focused_window;
+        Window* focused_window = this->focused_window;
         if (focused_window != nullptr) {
             input_mutex.write([this, focused_window](){
                 uint8_t index = static_cast<uint8_t>(Key::K_A);

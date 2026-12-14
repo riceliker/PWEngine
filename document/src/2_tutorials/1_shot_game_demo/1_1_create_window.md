@@ -30,11 +30,11 @@ PWEngine::GPU::GPUInstance gpu_instance(nullptr, instance_info);
 // Next Insert Here
 ...
 ```
-Now, We should create a window and sent to window manager. But first, we should create your own windows. Let's try to extends WindowContext.
+Now, We should create a window and sent to window manager. But first, we should create your own windows. Let's try to extends WindowProcess.
 ```C++
-struct MyTask : public PWEngine::GPU::WindowContext
+struct MyTask : public PWEngine::GPU::WindowProcess
 {
-    MyTask(PWEngine::Window::WindowManager* manager, PWEngine::GPU::GPUInstance* instance) : PWEngine::GPU::WindowContext(manager, instance, 3)
+    MyTask(PWEngine::Window::WindowManager* manager, PWEngine::GPU::GPUInstance* instance) : PWEngine::GPU::WindowProcess(manager, instance, 3)
     {}
 };
 ```

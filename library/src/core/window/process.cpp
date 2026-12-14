@@ -7,7 +7,7 @@ namespace PWEngine::Window
 {
     static void focus_callback(GLFWwindow* window, int focused)
     {
-        WindowProcess* win_ptr = (WindowProcess*)glfwGetWindowUserPointer(window);
+        Window* win_ptr = (Window*)glfwGetWindowUserPointer(window);
         glfwSetInputMode(win_ptr->m_window->window, GLFW_CURSOR, GLFW_CURSOR_NORMAL);
         if (focused) {
             win_ptr->p_manager->focused_window = win_ptr;
@@ -18,7 +18,7 @@ namespace PWEngine::Window
         }
     }
 
-    WindowProcess::WindowProcess(WindowManager* manager) : m_window(std::make_unique<Window>())
+    Window::Window(WindowManager* manager) : m_window(std::make_unique<Impl>())
     {
         this->p_manager = manager;
         glfwWindowHint(GLFW_CLIENT_API, GLFW_NO_API);
@@ -30,35 +30,35 @@ namespace PWEngine::Window
         this->m_window->window = window;
     }
 
-    void WindowProcess::updateInput()
+    void Window::updateInput()
     {
         if (this->get_input == nullptr) {
-            if (this->currect_input != nullptr) free(this->currect_input);
-            this->currect_input = nullptr;
+            if (this->current_input != nullptr) free(this->current_input);
+            this->current_input = nullptr;
         } else{
             this->p_manager->input_mutex.read([&](){
-                if (this->currect_input != nullptr) free(this->currect_input);
-                this->currect_input = new Input(*this->get_input);
+                if (this->current_input != nullptr) free(this->current_input);
+                this->current_input = new Input(*this->get_input);
             });
         }
     }
 
-    void WindowProcess::setWindowResolution(Vec2<uint32_t> resolution)
+    void Window::setWindowResolution(Size2<uint32_t> resolution)
     {
         glfwSetWindowSize(this->m_window->window, resolution.x, resolution.y);
     }
 
-    void WindowProcess::setWindowTitle(std::string name)
+    void Window::setWindowTitle(std::string name)
     {
         glfwSetWindowTitle(this->m_window->window, name.c_str());
     }
 
-    void WindowProcess::setWindowPosition(Vec2<uint32_t> position)
+    void Window::setWindowPosition(Size2<uint32_t> position)
     {
         glfwSetWindowPos(this->m_window->window, position.x, position.y);
     }
 
-    void WindowProcess::setWindowIcon(Format::Image* image)
+    void Window::setWindowIcon(Format::Image* image)
     {
         GLFWimage glfw_image{};
         glfw_image.width = image->size.x;
@@ -67,7 +67,7 @@ namespace PWEngine::Window
         glfwSetWindowIcon(this->m_window->window, 1, &glfw_image);
     }
 
-    void WindowProcess::setMouseCursor(MouseInputMode mode)
+    void Window::setMouseCursor(MouseInputMode mode)
     {
         switch (mode) 
         {
@@ -83,10 +83,10 @@ namespace PWEngine::Window
         }
     }
 
-    WindowProcess::~WindowProcess()
+    Window::~Window()
     {
         if (this->m_window->cursor != nullptr) glfwDestroyCursor(this->m_window->cursor);
         if (this->m_window->window != nullptr) glfwDestroyWindow(this->m_window->window);
-        if (this->currect_input != nullptr) delete(this->currect_input);
+        if (this->current_input != nullptr) delete(this->current_input);
     }
 }

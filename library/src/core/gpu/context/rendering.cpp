@@ -15,7 +15,7 @@ namespace PWEngine::GPU
     RenderContext::RenderContext(GPUInstance* instance, size_t flight_fences_counts) : ComputeContext(instance, flight_fences_counts)
     {
     }
-    void RenderContext::setViewPort(Vec2<int32_t> offset, Vec2<uint32_t> size, Vec2<float> depth_area)
+    void RenderContext::setViewPort(Size2<int32_t> offset, Size2<uint32_t> size, Size2<float> depth_area)
     {
         VkViewport viewport{};
         viewport.x = offset.x;
@@ -27,7 +27,7 @@ namespace PWEngine::GPU
         vkCmdSetViewport(this->m_context->command_buffers[this->flight_fences_index], 0, 1, &viewport);
     }
 
-    void RenderContext::setScissor(Vec2<int32_t> offset, Vec2<uint32_t> size)
+    void RenderContext::setScissor(Size2<int32_t> offset, Size2<uint32_t> size)
     {
         VkRect2D scissor{};
         scissor.offset = {offset.x, offset.y};
@@ -35,7 +35,7 @@ namespace PWEngine::GPU
         vkCmdSetScissor(this->m_context->command_buffers[this->flight_fences_index], 0, 1, &scissor);            
     }
 
-    void RenderContext::beginRendering(RenderResult* result, std::optional<Vec4<float>> background_color, bool is_use_depth)
+    void RenderContext::beginRendering(RenderResult* result, std::optional<Vec4> background_color, bool is_use_depth)
     {
         // Swapchain Color Image barrier
         VkImageMemoryBarrier color_barrier{};
@@ -164,7 +164,7 @@ namespace PWEngine::GPU
         vkCmdBindIndexBuffer(this->m_context->command_buffers[this->flight_fences_index], index_buffer, 0, VK_INDEX_TYPE_UINT32);
     }
 
-    void RenderContext::draw(Vec2<uint64_t> vertex_range, Vec2<uint64_t> instance_range)
+    void RenderContext::draw(Size2<uint64_t> vertex_range, Size2<uint64_t> instance_range)
     {
         vkCmdDraw(this->m_context->command_buffers[this->flight_fences_index], vertex_range.y, instance_range.y, vertex_range.x, instance_range.x);
     }

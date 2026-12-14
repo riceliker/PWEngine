@@ -143,7 +143,7 @@ namespace PWEngine::File
         {0xC0C0'A0A0'AEAE'A4A4, 0xC4C4'0404'0404'0000}, // 007F
     };
 
-    inline std::unique_ptr<Format::Image> createTextChar(Vec4<uint8_t> color, char text)
+    inline std::unique_ptr<Format::Image> createTextChar(Color color, char text)
     {
         auto image = std::make_unique<Format::Image>();
         image->depth = 32;
@@ -182,7 +182,7 @@ namespace PWEngine::File
         return image;
     }
 
-    inline std::unique_ptr<Format::Image> createTextLine(Vec4<uint8_t> color, uint32_t size, char text)
+    inline std::unique_ptr<Format::Image> createTextLine(Color color, uint32_t size, char text)
     {
         return nullptr;
     }

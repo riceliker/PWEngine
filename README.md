@@ -4,7 +4,7 @@ PWEngine is a libraries group(Like LLVM). It's mean it have so many sub-program.
 1. PWEngine-Library 
 2. PWEngine-Runtime
 3. PWEngine-Editor
-4. PWEngine-Server
+a4. PWEngine-Framework
 
 ## PWEngine-Library 
 PWEngine-Library is not only a graphic library. 
@@ -22,9 +22,8 @@ The developing style like Web. Design UI in XML and write JS code.
 PWEngine-Editor is a visual editor. It help new developer design game faster.
 You can view the result or editor scene database instead of coding.
 
-## PWEngine-Server
-PWEngine-Server is a C++ server framework. Basic on oak++. 
-You can use it to write simple C++ server program. It's enough for simple server.
+## PWEngine-Framework
+
 
 ## Platform
 PWEngine love desktop. It's freedom and a good place to play game.  
@@ -35,12 +34,12 @@ Android is not open! see [https://keepandroidopen.org](https://keepandroidopen.o
 2. PWEngine is **never** support for Game Terminal.  
 Such as Xbox, PlayStation and Switch.  
 Table about platform:  
-| platform | Windows | macOS | Linux | FreeBSD |
-|:---:|:---:|:---:|:---:|:---: |
-| API | Vulkan | Vulkan(MoltenVK) | Vulkan | Planning |
-| Arch | amd64,arm64 | arm64 | amd64,arm64 | Planning |
-| ENV | MinGW | Native | Native | Planning |
 
+| platform | Windows | macOS | Linux |
+|:---:|:---:|:---:|:---:|
+| API | Vulkan | Vulkan(MoltenVK) | Vulkan |
+| Arch | amd64,arm64 | arm64 | amd64,arm64 |
+| ENV | MinGW | Native | Native |
 ## License
 Simply Mean:
 Use header file in include folder to create game. -> Allow Close Source;

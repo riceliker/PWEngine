@@ -100,7 +100,7 @@ namespace PWEngine::GPU
         });
     }
 
-    void copyBufferToImageCommand(GPUInstance* instance, VkBuffer buffer, VkImage image, Vec2<uint32_t> size) 
+    void copyBufferToImageCommand(GPUInstance* instance, VkBuffer buffer, VkImage image, Size2<uint32_t> size) 
     {
         instanceCommand(instance, [&](VkCommandBuffer& command_buffer){
             VkBufferImageCopy region{};
@@ -160,7 +160,7 @@ namespace PWEngine::GPU
         });
     }
 
-    void generateMipmapCommand(GPUInstance* instance, uint32_t mip_level, Vec2<uint32_t> size, VkImage image)
+    void generateMipmapCommand(GPUInstance* instance, uint32_t mip_level, Size2<uint32_t> size, VkImage image)
     {
         instanceCommand(instance, [&](VkCommandBuffer& command_buffer){
             VkImageMemoryBarrier barrier{};

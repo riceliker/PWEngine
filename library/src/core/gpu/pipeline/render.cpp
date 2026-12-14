@@ -166,7 +166,7 @@ namespace PWEngine::GPU
 
         pipeline_info.pVertexInputState = &vertex_input_info;
 
-        /* --- Binding Layout --- */
+        /* --- DescriptorSet Layout --- */
         std::vector<VkDescriptorSetLayout> descriptor_set_layouts;
         if (info.binding_layout.size() !=0)
         {

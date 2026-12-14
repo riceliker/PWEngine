@@ -47,7 +47,12 @@ namespace PWEngine::GPU
 
         std::vector<const char*> extensions(glfw_extensions, glfw_extensions + glfw_extension_count);
 
+        for (const char* c : extensions) {
+            printf("%s\n", c);
+        }
         extensions.push_back(VK_KHR_SURFACE_EXTENSION_NAME);
+        extensions.emplace_back("VK_EXT_metal_surface");
+
         if (info.is_debug)
         {
             extensions.push_back(VK_EXT_DEBUG_UTILS_EXTENSION_NAME);

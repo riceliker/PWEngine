@@ -14,7 +14,7 @@ namespace PWEngine::Window
     {
     }
 
-    void WindowManager::createWindowProcess(std::string name, std::unique_ptr<WindowProcess> process)
+    void WindowManager::createWindowProcess(std::string name, std::unique_ptr<Window> process)
     {
         this->windows_map.insert({name, std::move(process)});
     }
@@ -26,7 +26,7 @@ namespace PWEngine::Window
             sendLog(this->p_log, LogType::Warn, std::format("Can not find this task id:{}", name));
             return;
         }
-        WindowProcess* process = result->second.get();
+        Window* process = result->second.get();
         this->focused_window = process;
 
         std::thread task_thread([this, process](){

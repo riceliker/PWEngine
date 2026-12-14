@@ -23,6 +23,7 @@ $same($is_macos, "macos", __platform__)
 
 
 @files("test")
+    #add_file("./library/test/triangle.cpp")
     add_file("./library/test/shot_game/main.cpp")
 	#add_file("test/app-test/main.cpp")
     #add_file("test/ml/main.cpp")

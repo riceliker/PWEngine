@@ -13,19 +13,19 @@
 
 namespace PWEngine::App 
 {
-    struct WindowContext : public GPU::RenderContext, public Window::WindowProcess
+    struct WindowProcess : public GPU::RenderContext, public Window::Window
     {
     private:
         void createSwapchain();
         void recreateSwapchain();
         bool process(double delta) override;
-        Vec2<uint32_t> window_size;
+        Size2<uint32_t> window_size;
         uint32_t swapchain_image_index = 0;
     public:
         struct Swapchain;
         std::unique_ptr<Swapchain> m_swapchain;
-        WindowContext(PWEngine::Window::WindowManager* manager, GPU::GPUInstance* instance, uint32_t flight_fence_counts);
-        ~WindowContext();
+        WindowProcess(PWEngine::Window::WindowManager* manager, GPU::GPUInstance* instance, uint32_t flight_fence_counts);
+        ~WindowProcess();
         virtual bool process(GPU::RenderResult* main_result, double delta) = 0;
         void endCommand() override;
     };

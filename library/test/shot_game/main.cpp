@@ -17,7 +17,7 @@
 #include <vector>
 
 
-struct MyTask : public PWEngine::App::WindowContext
+struct MyTask : public PWEngine::App::WindowProcess
 {
     std::unique_ptr<ScenePipeline> scene_pipeline;
     std::unique_ptr<HUDPipeline> hud_pipeline;
@@ -28,7 +28,7 @@ struct MyTask : public PWEngine::App::WindowContext
     bool is_on_play = false;
     std::unique_ptr<PWEngine::UpAndDown> box;
 
-    MyTask(PWEngine::Window::WindowManager* manager, PWEngine::GPU::GPUInstance* instance, PWEngine::Audio::AudioInstance* audio_instance) : PWEngine::App::WindowContext(manager, instance, 3)
+    MyTask(PWEngine::Window::WindowManager* manager, PWEngine::GPU::GPUInstance* instance, PWEngine::Audio::AudioInstance* audio_instance) : PWEngine::App::WindowProcess(manager, instance, 3)
     {
         this->box = std::make_unique<PWEngine::UpAndDown>(3, 0);
         this->scene_pipeline = std::make_unique<ScenePipeline>(instance);
@@ -51,10 +51,10 @@ struct MyTask : public PWEngine::App::WindowContext
     bool process(PWEngine::GPU::RenderResult* result, double delta) override
     {  
         this->updateInput();
-        if (this->currect_input != nullptr && this->currect_input->is_window_should_close) return true; 
+        if (this->current_input != nullptr && this->current_input->is_window_should_close) return true; 
         source->playInLoop(this->audio_buffer.get(), 0.5);
 
-        if (this->currect_input != nullptr) this->scene_pipeline->camera->updateCamera(this, result);
+        if (this->current_input != nullptr) this->scene_pipeline->camera->updateCamera(this, result);
         /* mesh */
 
         std::vector<PWEngine::Mat4> mats = {
@@ -76,7 +76,7 @@ struct MyTask : public PWEngine::App::WindowContext
             this->setViewPort({0, 0}, result->image_size, {0, 1});
 
             this->bindPipeline(this->scene_pipeline->pipeline.get());
-            this->beginRendering(result, PWEngine::Vec4<float>{0.52, 0.62, 0.65, 1}, true);
+            this->beginRendering(result, PWEngine::Vec4{0.52, 0.62, 0.65, 1}, true);
                 this->bindDescriptor(this->scene_pipeline->pipeline.get(), {
                     this->scene_pipeline->camera->binding.get(), 
                     this->scene_pipeline->ground->binding.get()
@@ -95,7 +95,7 @@ struct MyTask : public PWEngine::App::WindowContext
         
             this->endRendering(result);
             
-            if (this->currect_input != nullptr && this->currect_input->curr_key[static_cast<uint16_t>(PWEngine::Window::Key::K_R)]) {
+            if (this->current_input != nullptr && this->current_input->curr_key[static_cast<uint16_t>(PWEngine::Window::Key::K_R)]) {
                 this->bindPipeline(this->hud_pipeline->pipeline.get());
                 this->beginRendering(result, std::nullopt, false);
                     this->bindDescriptor(this->hud_pipeline->pipeline.get(), {

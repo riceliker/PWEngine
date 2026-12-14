@@ -8,7 +8,7 @@
 
 namespace PWEngine::GPU 
 {
-    RenderResultBuilder::RenderResultBuilder(GPUImage* image, Vec2<uint32_t> image_size, bool is_depth)
+    RenderResultBuilder::RenderResultBuilder(GPUImage* image, Size2<uint32_t> image_size, bool is_depth)
     {
         this->p_image = image;
 

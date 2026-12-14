@@ -7,13 +7,13 @@
 
 namespace PWEngine::GPU
 {
-    struct BindingLayout::Impl
+    struct DescriptorLayout::Impl
     {
         VkDescriptorPool descriptor_pool;
         VkDescriptorSetLayout descriptor_set_layout;
     };
 
-    struct Binding::Impl
+    struct DescriptorSet::Impl
     {
         VkDescriptorSet layout;
     };

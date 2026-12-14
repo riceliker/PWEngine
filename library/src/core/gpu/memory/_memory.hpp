@@ -22,7 +22,7 @@ namespace PWEngine::GPU
     struct CreateImageInfo
     {
         VkMemoryPropertyFlags properties;
-        Vec2<uint32_t> size;
+        Size2<uint32_t> size;
         uint32_t mip_level;
         ImageFormat format;
     };
@@ -52,9 +52,9 @@ namespace PWEngine::GPU
     VkBufferUsageFlags getBufferUsage(BufferUsageMask usage);
 
     void copyBufferCommand(GPUInstance* instance, VkBuffer staging, VkBuffer real, VkBufferCopy copy_region);
-    void copyBufferToImageCommand(GPUInstance* instance, VkBuffer buffer, VkImage image, Vec2<uint32_t> size);
+    void copyBufferToImageCommand(GPUInstance* instance, VkBuffer buffer, VkImage image, Size2<uint32_t> size);
     void transitionImageLayoutCommand(GPUInstance* instance, uint32_t mip_level, VkImage image, VkFormat format, VkImageLayout old_layout, VkImageLayout new_layout);
-    void generateMipmapCommand(GPUInstance* instance, uint32_t mip_level, Vec2<uint32_t> size, VkImage image);
+    void generateMipmapCommand(GPUInstance* instance, uint32_t mip_level, Size2<uint32_t> size, VkImage image);
 
     inline std::optional<std::tuple<VkImage, VkDeviceMemory>> createDepthImage(GPUInstance* instance, CreateImageInfo info)
     {

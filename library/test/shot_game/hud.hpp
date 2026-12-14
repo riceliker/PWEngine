@@ -39,8 +39,8 @@ static const std::string hud_fragment_shader_code = R"(
 
 struct MyVertex
 {
-    PWEngine::Vec2<float> position;
-    PWEngine::Vec2<float> uv;
+    PWEngine::Vec2 position;
+    PWEngine::Vec2 uv;
 };
 
 struct HUDPipeline
@@ -48,8 +48,8 @@ struct HUDPipeline
     PWEngine::GPU::GPUInstance* p_instance;
 
     std::unique_ptr<PWEngine::GPU::RenderPipeline> pipeline;
-    std::unique_ptr<PWEngine::GPU::BindingLayout> layout;
-    std::unique_ptr<PWEngine::GPU::Binding> binding;
+    std::unique_ptr<PWEngine::GPU::DescriptorLayout> layout;
+    std::unique_ptr<PWEngine::GPU::DescriptorSet> binding;
 
     std::unique_ptr<PWEngine::GPU::GPULocalBuffer> vertex_buffer;
     std::unique_ptr<PWEngine::GPU::GPUBindingBuffer> uniform_buffer;
@@ -59,10 +59,10 @@ struct HUDPipeline
     HUDPipeline(PWEngine::GPU::GPUInstance* instance)
     {
         this->p_instance = instance;
-        std::vector<PWEngine::GPU::BindingInfo> uniform_binding_info = {
+        std::vector<PWEngine::GPU::DescriptorInfo> uniform_binding_info = {
             {0, 1, PWEngine::GPU::ShaderType::Fragment, PWEngine::GPU::BindingType::image_sampler},
         };
-        this->layout = std::make_unique<PWEngine::GPU::BindingLayout>(instance, uniform_binding_info);
+        this->layout = std::make_unique<PWEngine::GPU::DescriptorLayout>(instance, uniform_binding_info);
 
         PWEngine::GPU::RenderPipelineInfo pipeline_info = {
             PWEngine::GPU::compilerShader(hud_vertex_shader_code, PWEngine::GPU::ShaderType::Vertex, "main").value(),

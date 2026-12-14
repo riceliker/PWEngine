@@ -20,7 +20,7 @@ M-{Orthogonality}=
 \end{pmatrix}
 $$
 ``` C++
-Mat4 orthogonality(Vec4<float> box, float near, float far)
+Mat4 orthogonality(Vec4 box, float near, float far)
 {
     Mat4 m = Mat4(1.0f);
     m.rc(0,0) = 2.0f / (y - x);

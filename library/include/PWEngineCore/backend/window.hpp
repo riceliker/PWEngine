@@ -60,15 +60,15 @@ namespace PWEngine::Window
     enum class MouseInputMode : uint8_t { show, hide, disable };
 
     class WindowManager;
-    class WindowProcess;
+    class Window;
 
     struct Input
     {
-        Vec2<float> mouse_position;
-        Vec2<float> mouse_scroll;
-        Vec2<float> gamepad_left_thumb;
-        Vec2<float> gamepad_right_thumb;
-        Vec2<float> gamepad_trigger;
+        Vec2 mouse_position;
+        Vec2 mouse_scroll;
+        Vec2 gamepad_left_thumb;
+        Vec2 gamepad_right_thumb;
+        Vec2 gamepad_trigger;
         std::array<bool, 256> prev_key;
         std::array<bool, 256> curr_key;
         bool is_window_should_close = false;
@@ -77,34 +77,34 @@ namespace PWEngine::Window
         bool isKeyInput();
         bool isKeyPressed();
         bool isKeyRelease();
-        Vec2<float> getMousePosition();
-        Vec2<float> getMouseScroll();
-        Vec2<float> getGamepadLeftThumb();
-        Vec2<float> getGamepadRightThumb();
-        Vec2<float> getGamepadTrigger();
+        Vec2 getMousePosition();
+        Vec2 getMouseScroll();
+        Vec2 getGamepadLeftThumb();
+        Vec2 getGamepadRightThumb();
+        Vec2 getGamepadTrigger();
         bool isWindowShouldClose();
         bool isWindowHover();
         friend class WindowManager;
     };
 
-    class WindowProcess
+    class Window
     {
     private:
         
     public:
-        struct Window;
-        std::unique_ptr<Window> m_window;
+        struct Impl;
+        std::unique_ptr<Impl> m_window;
         WindowManager* p_manager;
         
         Input* get_input = nullptr;
-        Input* currect_input = (Input*)malloc(sizeof(Input));
+        Input* current_input = (Input*)malloc(sizeof(Input));
         
-        WindowProcess(WindowManager* manager);
-        virtual ~WindowProcess();
+        Window(WindowManager* manager);
+        virtual ~Window();
         virtual bool process(double delta) = 0;
-        void setWindowResolution(Vec2<uint32_t> resolution);
+        void setWindowResolution(Size2<uint32_t> resolution);
         void setWindowTitle(std::string name);
-        void setWindowPosition(Vec2<uint32_t> position);
+        void setWindowPosition(Size2<uint32_t> position);
         void setWindowIcon(Format::Image* image);
         void setCursorIcon(Format::Image* image);
         void setMouseCursor(MouseInputMode mode);
@@ -114,19 +114,19 @@ namespace PWEngine::Window
     class WindowManager
     {  
     private:
-        std::unordered_map<std::string, std::unique_ptr<WindowProcess>> windows_map;
+        std::unordered_map<std::string, std::unique_ptr<Window>> windows_map;
         MutexReadWrite queue_mutex;
         
         std::atomic<bool> is_stop = false;
         std::atomic<uint32_t> live_window = 0;
     public:
         LogSystem* p_log;
-        std::atomic<WindowProcess*> focused_window{};
+        std::atomic<Window*> focused_window{};
         MutexReadWrite input_mutex;
         std::unique_ptr<Input> input;
         WindowManager(LogSystem* log);
         ~WindowManager();
-        void createWindowProcess(std::string name,  std::unique_ptr<WindowProcess> task);
+        void createWindowProcess(std::string name,  std::unique_ptr<Window> task);
         void launchWindowProcess(std::string name);
         void update();
         bool isExit();

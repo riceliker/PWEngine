@@ -87,7 +87,7 @@ namespace PWEngine::TGA
         }
         else 
         {
-            std::vector<Vec4<uint8_t>> pixels;
+            std::vector<Color> pixels;
             switch (pixel_depth) 
             {
             case 8:
@@ -100,7 +100,7 @@ namespace PWEngine::TGA
                     uint8_t g = PWEngineFile::BitStream::get8(ptr);
                     uint8_t r = PWEngineFile::BitStream::get8(ptr);
                     uint8_t a = 255;
-                    pixels.emplace_back(Vec4<uint8_t>{r, g, b, a});
+                    pixels.emplace_back(Color{r, g, b, a});
                 }
                 if (!start_direct) {
                     for(size_t y = 0; y < height / 2; y++) {
@@ -120,7 +120,7 @@ namespace PWEngine::TGA
                     uint8_t g = PWEngineFile::BitStream::get8(ptr);
                     uint8_t r = PWEngineFile::BitStream::get8(ptr);
                     uint8_t a = PWEngineFile::BitStream::get8(ptr);
-                    pixels.emplace_back(Vec4<uint8_t>{r, g, b, a});
+                    pixels.emplace_back(Color{r, g, b, a});
                 }
                 if (!start_direct) {
                     for(size_t y = 0; y < height / 2; y++) {
@@ -138,10 +138,10 @@ namespace PWEngine::TGA
                 return std::make_tuple(std::move(result), ErrorCode::NotSupportThisPixelFormat);
             }
 
-            result->data.resize(pixels.size() * sizeof(Vec4<uint8_t>));
+            result->data.resize(pixels.size() * sizeof(Color));
             memcpy(result->data.data(), pixels.data(), result->data.size());
 
-            result->size = Vec2<uint32_t>(width, height);
+            result->size = Size2<uint32_t>(width, height);
             result->depth = pixel_depth;
 
             return std::make_tuple(std::move(result), ErrorCode::Okay);

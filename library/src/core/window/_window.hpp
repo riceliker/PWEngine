@@ -7,7 +7,7 @@
 
 namespace PWEngine::Window
 {
-    struct WindowProcess::Window
+    struct Window::Impl
     {
         GLFWwindow* window;
         GLFWcursor* cursor;

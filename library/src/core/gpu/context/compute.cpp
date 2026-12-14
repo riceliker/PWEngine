@@ -151,7 +151,7 @@ namespace PWEngine::GPU
         }
     }
 
-    void ComputeContext::bindDescriptor(IPipeline* pipeline, std::vector<Binding*> bindings)
+    void ComputeContext::bindDescriptor(IPipeline* pipeline, std::vector<DescriptorSet*> bindings)
     {
         std::vector<VkDescriptorSet> descriptor_sets_list;
         for (const auto& binding : bindings)
@@ -170,7 +170,7 @@ namespace PWEngine::GPU
         
     }
 
-    void ComputeContext::bindConstant(IPipeline* pipeline, ShaderType type, Vec2<uint32_t> range, void* data)
+    void ComputeContext::bindConstant(IPipeline* pipeline, ShaderType type, Size2<uint32_t> range, void* data)
     {
         VkShaderStageFlags stage;
         switch (type) 
@@ -200,7 +200,7 @@ namespace PWEngine::GPU
         vkCmdPushConstants(this->m_context->command_buffers[this->flight_fences_index], pipeline->self->pipeline_layout, stage, range.x, range.y, data);
     }
 
-    void ComputeContext::dispatch(Vec3<uint32_t> group_size)
+    void ComputeContext::dispatch(Size3<uint32_t> group_size)
     {
         vkCmdDispatch(this->m_context->command_buffers[this->flight_fences_index], group_size.x, group_size.y, group_size.z);
     }

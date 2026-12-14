@@ -5,13 +5,13 @@
 
 namespace PWEngine::GPU 
 {
-    std::unique_ptr<Binding> BindingLayout::createBinding()
+    std::unique_ptr<DescriptorSet> DescriptorLayout::createBinding()
     {
-        auto obj = std::make_unique<Binding>(this);
+        auto obj = std::make_unique<DescriptorSet>(this);
         return obj;
     }
 
-    Binding::Binding(BindingLayout* layout) : self(std::make_unique<Impl>()) 
+    DescriptorSet::DescriptorSet(DescriptorLayout* layout) : self(std::make_unique<Impl>()) 
     {
         this->p_layout = layout;
 
@@ -30,12 +30,12 @@ namespace PWEngine::GPU
         this->self->layout = std::move(descriptor_sets);
     }
 
-    Binding::~Binding()
+    DescriptorSet::~DescriptorSet()
     {
         
     }
 
-    void Binding::update(uint32_t start_offset, std::vector<std::variant<IGPUBuffer*, GPUImageView*>> objects)
+    void DescriptorSet::update(uint32_t start_offset, std::vector<std::variant<IGPUBuffer*, GPUImageView*>> objects)
     {
         std::vector<VkDescriptorBufferInfo> buffer_info{};
         std::vector<VkDescriptorImageInfo> image_info{};

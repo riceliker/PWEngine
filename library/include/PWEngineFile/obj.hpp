@@ -82,10 +82,10 @@ namespace PWEngine::OBJ
         std::vector<Format::Vertex3D> vertices;
         std::vector<uint32_t> indics;
 
-        std::vector<Vec3<float>> v;
-        std::vector<Vec2<float>> vt;
-        std::vector<Vec3<float>> vn;
-        std::vector<std::vector<Vec3<uint32_t>>> f;
+        std::vector<Vec3> v;
+        std::vector<Vec2> vt;
+        std::vector<Vec3> vn;
+        std::vector<std::vector<Size3<uint32_t>>> f;
         while(std::getline(file, text_line))
         {
             auto line = spiltBy(text_line, ' ');
@@ -95,23 +95,23 @@ namespace PWEngine::OBJ
             }
             else if (line[0] == "v")
             {
-                v.emplace_back(Vec3<float>(std::stof(line[1]), std::stof(line[2]), std::stof(line[3])));
+                v.emplace_back(Vec3(std::stof(line[1]), std::stof(line[2]), std::stof(line[3])));
             }
             else if (line[0] == "vt")
             {
-                vt.emplace_back(Vec2<float>(std::stof(line[1]), std::stof(line[2])));
+                vt.emplace_back(Vec2(std::stof(line[1]), std::stof(line[2])));
             }
             else if (line[0] == "vn")
             {
-                vn.emplace_back(Vec3<float>(std::stof(line[1]), std::stof(line[2]), std::stof(line[3])));
+                vn.emplace_back(Vec3(std::stof(line[1]), std::stof(line[2]), std::stof(line[3])));
             }
             else if (line[0] == "f")
             {
-                std::vector<Vec3<uint32_t>> face;
+                std::vector<Size3<uint32_t>> face;
                 for (int i = 1; i < line.size(); ++i)
                 {
                     auto face_index = spiltBy(line[i], '/');
-                    face.emplace_back(Vec3<uint32_t>(std::stoi(face_index[0]), std::stoi(face_index[1]), std::stoi(face_index[2])));
+                    face.emplace_back(Size3<uint32_t>(std::stoi(face_index[0]), std::stoi(face_index[1]), std::stoi(face_index[2])));
                 }
                 f.push_back(std::move(face));
             }

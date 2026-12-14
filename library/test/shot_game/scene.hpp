@@ -63,8 +63,8 @@ struct Mesh3D
 {
     PWEngine::GPU::GPUInstance* p_instance;
 
-    std::unique_ptr<PWEngine::GPU::BindingLayout> layout;
-    std::unique_ptr<PWEngine::GPU::Binding> binding;
+    std::unique_ptr<PWEngine::GPU::DescriptorLayout> layout;
+    std::unique_ptr<PWEngine::GPU::DescriptorSet> binding;
 
     std::unique_ptr<PWEngine::GPU::GPULocalBuffer> vertex_buffer;
     std::unique_ptr<PWEngine::GPU::GPULocalBuffer> index_buffer;
@@ -78,11 +78,11 @@ struct Mesh3D
     Mesh3D(PWEngine::GPU::GPUInstance* instance, std::string model_path, std::string texture_path)
     {
         this->p_instance = instance;
-        std::vector<PWEngine::GPU::BindingInfo> layout_binding_info = {
+        std::vector<PWEngine::GPU::DescriptorInfo> layout_binding_info = {
             {0, 1, PWEngine::GPU::ShaderType::Fragment, PWEngine::GPU::BindingType::image_sampler},
             {1, 1, PWEngine::GPU::ShaderType::Vertex, PWEngine::GPU::BindingType::storage},
         };
-        this->layout = std::make_unique<PWEngine::GPU::BindingLayout>(this->p_instance, layout_binding_info);
+        this->layout = std::make_unique<PWEngine::GPU::DescriptorLayout>(this->p_instance, layout_binding_info);
 
         auto [model, model_err] = PWEngine::OBJ::ObjFile(model_path);
         PWEngine::sendLog(this->p_instance->log, PWEngine::LogType::Debug, std::format("Open obj file: Path:{}, Result: {}", model_path, static_cast<uint8_t>(model_err)));
@@ -107,7 +107,7 @@ struct Mesh3D
     }
 };
 
-static inline void cameraMoveFromLook(PWEngine::Vec2<float> step, PWEngine::Vec3<float>& position, PWEngine::Vec3<float>& look_vector)
+static inline void cameraMoveFromLook(PWEngine::Vec2 step, PWEngine::Vec3& position, PWEngine::Vec3& look_vector)
 {
     position.x += step.x * look_vector.x;
     position.y += step.x * look_vector.y;
@@ -119,49 +119,49 @@ static inline void cameraMoveFromLook(PWEngine::Vec2<float> step, PWEngine::Vec3
 struct Camera
 {
     PWEngine::GPU::GPUInstance* p_instance;
-    std::unique_ptr<PWEngine::GPU::BindingLayout> layout;
+    std::unique_ptr<PWEngine::GPU::DescriptorLayout> layout;
     std::unique_ptr<PWEngine::GPU::GPUBindingBuffer> uniform_camera_buffer;
-    std::unique_ptr<PWEngine::GPU::Binding> binding;
+    std::unique_ptr<PWEngine::GPU::DescriptorSet> binding;
 
     bool is_in_screen = false;
-    PWEngine::Vec2<float> last_mouse = {0 , 0};
-    PWEngine::Vec2<float> look_degree = {0, 0};
-    PWEngine::Vec3<float> position = {0, 0, 0.4};
+    PWEngine::Vec2 last_mouse = {0 , 0};
+    PWEngine::Vec2 look_degree = {0, 0};
+    PWEngine::Vec3 position = {0, 0, 0.4};
     CameraData camera_data = {PWEngine::Mat4(1), PWEngine::Mat4(1)};
 
     Camera(PWEngine::GPU::GPUInstance* instance)
     {
         this->p_instance = instance;
-        std::vector<PWEngine::GPU::BindingInfo> binding_info = {
+        std::vector<PWEngine::GPU::DescriptorInfo> binding_info = {
             {0, 1, PWEngine::GPU::ShaderType::Vertex, PWEngine::GPU::BindingType::uniform},
         };
-        this->layout = std::make_unique<PWEngine::GPU::BindingLayout>(this->p_instance, binding_info);
+        this->layout = std::make_unique<PWEngine::GPU::DescriptorLayout>(this->p_instance, binding_info);
 
         this->uniform_camera_buffer = std::make_unique<PWEngine::GPU::GPUBindingBuffer>(p_instance, PWEngine::GPU::BufferUsage::uniform, sizeof(CameraData));
         this->binding = this->layout->createBinding();
         this->binding->update(0, {uniform_camera_buffer.get()});
     }
-    void updateCamera(PWEngine::App::WindowContext* window, PWEngine::GPU::RenderResult* result)
+    void updateCamera(PWEngine::App::WindowProcess* window, PWEngine::GPU::RenderResult* result)
     {       
-        if (window->currect_input->is_window_hover && window->currect_input->curr_key[static_cast<uint8_t>(PWEngine::Window::Key::M_Left)])
+        if (window->current_input->is_window_hover && window->current_input->curr_key[static_cast<uint8_t>(PWEngine::Window::Key::M_Left)])
         {
             window->setMouseCursor(PWEngine::Window::MouseInputMode::disable);
             is_in_screen = true;
-            last_mouse = window->currect_input->mouse_position;
+            last_mouse = window->current_input->mouse_position;
         }
 
-        if (window->currect_input->curr_key[static_cast<uint8_t>(PWEngine::Window::Key::K_Escape)])
+        if (window->current_input->curr_key[static_cast<uint8_t>(PWEngine::Window::Key::K_Escape)])
         {
             window->setMouseCursor(PWEngine::Window::MouseInputMode::show);
             is_in_screen = false;
         }
             
-        PWEngine::Vec2<float> current_mouse = last_mouse;
+        PWEngine::Vec2 current_mouse = last_mouse;
 
-        PWEngine::Vec2<float> dm{0,0};
+        PWEngine::Vec2 dm{0,0};
         if (is_in_screen)
         {
-            current_mouse = window->currect_input->mouse_position;
+            current_mouse = window->current_input->mouse_position;
             dm = current_mouse - last_mouse;
             last_mouse = current_mouse;
         }
@@ -173,41 +173,41 @@ struct Camera
 
         last_mouse = current_mouse;
 
-        PWEngine::Vec3<float> look_vector = PWEngine::Vec3<float>(
+        PWEngine::Vec3 look_vector = PWEngine::Vec3(
             cos(PWEngine::deg2rad(look_degree.y)),
             sin(PWEngine::deg2rad(look_degree.y)),
             sin(PWEngine::deg2rad(look_degree.x))
         );
 
         float speed = 0.04;
-        if (window->currect_input->curr_key[static_cast<uint8_t>(PWEngine::Window::Key::K_W)])
+        if (window->current_input->curr_key[static_cast<uint8_t>(PWEngine::Window::Key::K_W)])
         {
             cameraMoveFromLook({speed, 0}, position, look_vector);
         } 
-        if (window->currect_input->curr_key[static_cast<uint8_t>(PWEngine::Window::Key::K_S)]) 
+        if (window->current_input->curr_key[static_cast<uint8_t>(PWEngine::Window::Key::K_S)]) 
         {
             cameraMoveFromLook({-speed, 0}, position, look_vector);
         }
-        if (window->currect_input->curr_key[static_cast<uint8_t>(PWEngine::Window::Key::K_A)])
+        if (window->current_input->curr_key[static_cast<uint8_t>(PWEngine::Window::Key::K_A)])
         {
             cameraMoveFromLook({0, -speed}, position, look_vector);
         }
-        if (window->currect_input->curr_key[static_cast<uint8_t>(PWEngine::Window::Key::K_D)]) 
+        if (window->current_input->curr_key[static_cast<uint8_t>(PWEngine::Window::Key::K_D)]) 
         {
             cameraMoveFromLook({0, speed}, position, look_vector);
         }  
 
-        if (window->currect_input->curr_key[static_cast<uint16_t>(PWEngine::Window::Key::K_Up)])
+        if (window->current_input->curr_key[static_cast<uint16_t>(PWEngine::Window::Key::K_Up)])
         {
             position.z += speed;
         }
-        if (window->currect_input->curr_key[static_cast<uint16_t>(PWEngine::Window::Key::K_Down)])
+        if (window->current_input->curr_key[static_cast<uint16_t>(PWEngine::Window::Key::K_Down)])
         {
             position.z -= speed;
         }
 
         camera_data = {
-            PWEngine::look(position, position + look_vector, PWEngine::Vec3<float>(0.0f, 0.0f, 1.0f)),
+            PWEngine::look(position, position + look_vector, PWEngine::Vec3(0.0f, 0.0f, 1.0f)),
             PWEngine::perspective(PWEngine::deg2rad(60.0), result->image_size.x / (float) result->image_size.y, 0.01 , 100)
         };
         camera_data.proj.rc(1, 1) *= -1;

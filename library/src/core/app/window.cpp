@@ -5,6 +5,7 @@
 #include "core/gpu/instance/_instance.hpp"
 #include "core/gpu/context/_context.hpp"
 #include <cstdint>
+#include <cstdio>
 #include <format>
 #include <memory>
 #include <vector>
@@ -69,11 +70,13 @@ namespace PWEngine::App
         }
     }
 
-    WindowContext::WindowContext(PWEngine::Window::WindowManager* manager, GPU::GPUInstance* instance, uint32_t flight_fence_counts) : RenderContext(instance, flight_fence_counts), WindowProcess(manager), m_swapchain(std::make_unique<Swapchain>())
+    WindowProcess::WindowProcess(PWEngine::Window::WindowManager* manager, GPU::GPUInstance* instance, uint32_t flight_fence_counts) : RenderContext(instance, flight_fence_counts), Window(manager), m_swapchain(std::make_unique<Swapchain>())
     {
         VkSurfaceKHR surface;
         auto res = glfwCreateWindowSurface(instance->self->instance, this->m_window->window, nullptr, &surface);
         if (res != VK_SUCCESS) {
+            printf("%d\n", res);
+            exit(-1234);
             sendLog(this->p_instance->log, LogType::Error, std::format("failed to create window surface! code{}", (int)res));
         }
         this->m_swapchain->surface = surface;
@@ -81,14 +84,8 @@ namespace PWEngine::App
         this->createSwapchain();
     }
 
-    WindowContext::~WindowContext()
+    WindowProcess::~WindowProcess()
     {   
-        for (auto image_view : this->m_swapchain->image_views) {
-            vkDestroyImageView(this->p_instance->self->device, image_view, nullptr);
-        }
-        for (auto image : this->m_swapchain->images) {
-            vkDestroyImage(this->p_instance->self->device, image, nullptr);
-        }
         vkDestroyImageView(this->p_instance->self->device, this->m_swapchain->depth_image_view, nullptr);
         vkDestroyImage(this->p_instance->self->device, this->m_swapchain->depth_image, nullptr);
         vkFreeMemory(this->p_instance->self->device, this->m_swapchain->depth_memory, nullptr);
@@ -97,7 +94,7 @@ namespace PWEngine::App
         vkDestroySurfaceKHR(this->p_instance->self->instance, this->m_swapchain->surface, nullptr);
     }
 
-    void WindowContext::createSwapchain()
+    void WindowProcess::createSwapchain()
     {
         /* create swapchain */
         VkSwapchainKHR swapchain;
@@ -208,7 +205,7 @@ namespace PWEngine::App
         this->window_size = {extent.width , extent.height};
     }
 
-    void WindowContext::recreateSwapchain()
+    void WindowProcess::recreateSwapchain()
     {
         int width = 0, height = 0;
         glfwGetFramebufferSize(this->m_window->window, &width, &height);
@@ -227,14 +224,14 @@ namespace PWEngine::App
         this->createSwapchain();
     }
 
-    void WindowContext::endCommand()
+    void WindowProcess::endCommand()
     {
         if (vkEndCommandBuffer(this->m_context->command_buffers[this->flight_fences_index]) != VK_SUCCESS)
             sendLog(this->p_instance->log, LogType::Error, "failed to record command buffer!");
 
     }
 
-    bool WindowContext::process(double delta)
+    bool WindowProcess::process(double delta)
     {
         /* wait GPU finish */
         this->waitFence();
@@ -243,11 +240,13 @@ namespace PWEngine::App
         if (swapchain_result == VK_ERROR_OUT_OF_DATE_KHR)
         {
             this->recreateSwapchain();
+            this->waitFence();
             return true;
         }   
         else if (swapchain_result != VK_SUCCESS && swapchain_result != VK_SUBOPTIMAL_KHR) 
         {
             sendLog(this->p_instance->log, LogType::Error, "failed to acquire swap chain image!");
+            this->waitFence();
             return true;
         } 
         this->resetFence();
@@ -299,6 +298,9 @@ namespace PWEngine::App
         }); 
 
         this->flight_fences_index = (this->flight_fences_index + 1) % flight_fences_counts;
+        if (result) {
+            this->waitFence();
+        }
         return result;
     }
 }

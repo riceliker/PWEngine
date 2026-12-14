@@ -28,7 +28,7 @@ namespace PWEngine::GPU
 
         pipeline_info.stage = compute_shader_stage_info;
         
-        /* --- Binding Layout --- */
+        /* --- DescriptorSet Layout --- */
         std::vector<VkDescriptorSetLayout> descriptor_set_layouts;
         if (info.binding_layout.size() !=0)
         {

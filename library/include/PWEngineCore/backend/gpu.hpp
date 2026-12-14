@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 // Copyright (C) 2026 riceliker and all contributors
+
 #pragma once
 #include "PWEngine/format.hpp"
 #include "PWEngine/math.hpp"
@@ -29,13 +30,15 @@ namespace PWEngine::GPU
     /* instance */
     class GPUInstance;
     /* allocator */
-    class GPUImage; class GPUBindingBuffer; class GPUImageView;
+    class GPULocalBuffer; class GPUBindingBuffer;
+    class GPUImage; class GPUImageView;
     /* pipeline */
-    struct RenderPipeline; struct ComputePipeline;
-    /* binding */
-    class BindingLayout; struct Binding;
+    struct IPipeline; struct RenderPipeline; struct ComputePipeline;
+    /* descriptor */
+    class DescriptorLayout; struct DescriptorSet;
     /* task */
-    class IGPUTask; class GPUTask; class WindowTask; 
+    class IGPUTask; class GPUTask; 
+    class RenderResult; class RenderResultBuilder;
 }
 
 /*----------------------------------------------------------------------
@@ -63,7 +66,7 @@ namespace PWEngine::GPU
 
 namespace PWEngine::GPU
 {
-    struct GPUInstanceInfo{ bool is_debug; std::string application_name; Vec3<uint32_t> application_version; };
+    struct GPUInstanceInfo{ bool is_debug; std::string application_name; Size3<uint32_t> application_version; };
 
     /* pipeline */
     enum class DescriptorType { Uniform, Sampler, Storage };
@@ -75,15 +78,15 @@ namespace PWEngine::GPU
     struct VertexInput { uint32_t binding; uint32_t location; uint32_t offset; enum class Type { u8, i32, f32 } type; enum class Length { vec2, vec3, vec4 } len; };
     enum class BlendOp { add, src_minus_dst, dst_minus_src, min, max };
     enum class BlendObject { zero, one, src_color, one_minus_src_color, dst_color, one_minus_dst_color, src_alpha, one_minus_src_alpha, dst_alpha, one_minus_dst_alpha, constant_color, one_minus_constant_color, constant_alpha, one_minus_constant_alpha, };
-    struct ColorBlendOp { BlendOp color_op; BlendObject color_src; BlendObject color_dst; BlendOp alpha_op; BlendObject alpha_src; BlendObject alpha_dst; Vec4<bool> write_mask;};
-    struct ColorBlend {std::vector<ColorBlendOp> op; Vec4<float> constant; };
+    struct ColorBlendOp { BlendOp color_op; BlendObject color_src; BlendObject color_dst; BlendOp alpha_op; BlendObject alpha_src; BlendObject alpha_dst; Size4<bool> write_mask;};
+    struct ColorBlend {std::vector<ColorBlendOp> op; Vec4 constant; };
     struct DepthStencilInfo { };
     struct RenderPipelineInfo {
         std::variant<std::vector<char>, std::vector<uint32_t>> vertex_shader_code;
         std::variant<std::vector<char>, std::vector<uint32_t>> fragment_shader_code;
         std::vector<VertexBinding> vertex_binding;
         std::vector<VertexInput> vertex_formats;
-        std::vector<BindingLayout*> binding_layout;
+        std::vector<DescriptorLayout*> binding_layout;
         std::vector<PushConstant> push_constant_layout;
         enum class VertexTopology {Triangle_List, Triangle_Strip} topology;
         enum class CullMode {Front, Back, None} cull_mode;
@@ -92,7 +95,7 @@ namespace PWEngine::GPU
     };
     struct ComputePipelineInfo {
         std::variant<std::vector<char>, std::vector<uint32_t>> compute_shader_code;
-        std::vector<BindingLayout*> binding_layout;
+        std::vector<DescriptorLayout*> binding_layout;
         std::vector<PushConstant> push_constant_layout;
     };
     /* memory */
@@ -108,12 +111,12 @@ namespace PWEngine::GPU
     };
     using BufferUsageMask = BitFlags<BufferUsage>;
     enum class InputUintType { u8, u16, u32 };
-    struct ImageInfo { Vec2<uint32_t> size; ImageFormat format; size_t depth; void* data;};
+    struct ImageInfo { Size2<uint32_t> size; ImageFormat format; size_t depth; void* data;};
     
     /* binding */
     enum class GPUBindingDataType { uniform, storage };
     enum class BindingType { uniform, uniform_dynamic, uniform_texel, storage, storage_dynamic, storage_texel, image_sampler, sampled_image };
-    struct BindingInfo { uint32_t binding_index; uint32_t binding_array_count; ShaderType shader_type; BindingType binding_type; };
+    struct DescriptorInfo { uint32_t binding_index; uint32_t binding_array_count; ShaderType shader_type; BindingType binding_type; };
 }
 
 /*-------------------------------------------------
@@ -141,6 +144,49 @@ namespace PWEngine::GPU
 -------------------------------------------*/
 namespace PWEngine::GPU
 {   
+/* -------- */
+/* instance */
+/* -------- */
+    class GPUInstance
+    {
+    private:
+        void createCommandPool();
+        void createInstance(GPUInstanceInfo info);
+        void createDevice();
+        std::timed_mutex visit_mtx;
+        
+        std::atomic<bool> is_stop = false;
+        std::atomic<bool> is_use_sumbit = false;
+
+        bool is_debug; 
+    public:
+        LogSystem* log;
+        struct Impl;
+        std::unique_ptr<Impl> self;
+        GPUInstance(LogSystem* log, GPUInstanceInfo info);
+        void waiteIdle();
+        template<typename F> void threadSafetyVisit(F&& func)
+        {
+            std::unique_lock<std::timed_mutex> lk(this->visit_mtx, std::defer_lock);
+            bool acquired = false;
+            while (!acquired && !is_stop.load())
+            {
+                acquired = lk.try_lock_for(std::chrono::milliseconds(1));
+                if (!acquired) continue;
+                if (this->is_use_sumbit.load()) {
+                    lk.unlock();
+                    acquired = false;
+                }
+            }
+            if (!acquired || is_stop.load()) return;
+
+            this->is_use_sumbit = true; 
+            func();
+            this->is_use_sumbit = false;
+        }
+        ~GPUInstance();
+    };
+
 /* --------- */
 /* allocator */
 /* --------- */
@@ -221,29 +267,29 @@ namespace PWEngine::GPU
 /* ------- */
 /* binding */
 /* ------- */
-    class BindingLayout
+    class DescriptorLayout
     {
     private:
         void createPool();
         void createLayout();
     public:
-        std::vector<BindingInfo> binding_infos;
+        std::vector<DescriptorInfo> binding_infos;
         std::array<size_t, 8> binding_type_count;
         GPUInstance* p_instance;
         struct Impl;
         std::unique_ptr<Impl> self;
-        BindingLayout(GPUInstance* instance, std::vector<BindingInfo> binding_info);
-        std::unique_ptr<Binding> createBinding();
-        ~BindingLayout();
+        DescriptorLayout(GPUInstance* instance, std::vector<DescriptorInfo> binding_info);
+        std::unique_ptr<DescriptorSet> createBinding();
+        ~DescriptorLayout();
     };  
 
-    struct Binding
+    struct DescriptorSet
     {
         struct Impl;
         std::unique_ptr<Impl> self;
-        BindingLayout* p_layout;
-        Binding(BindingLayout* layout);
-        ~Binding();
+        DescriptorLayout* p_layout;
+        DescriptorSet(DescriptorLayout* layout);
+        ~DescriptorSet();
         void update(uint32_t start_offset, std::vector<std::variant<IGPUBuffer*, GPUImageView*>> objects);
     };
 
@@ -269,16 +315,16 @@ namespace PWEngine::GPU
         virtual void endCommand(); 
 
         void bindPipeline(IPipeline *pipeline);
-        void bindDescriptor(IPipeline* pipeline, std::vector<Binding*> bindings);
-        void bindConstant(IPipeline* pipeline, ShaderType type, Vec2<uint32_t> range, void* data);
-        void dispatch(Vec3<uint32_t> group_size);
+        void bindDescriptor(IPipeline* pipeline, std::vector<DescriptorSet*> bindings);
+        void bindConstant(IPipeline* pipeline, ShaderType type, Size2<uint32_t> range, void* data);
+        void dispatch(Size3<uint32_t> group_size);
     };
 
     struct RenderResult
     {
         struct Impl;
         std::unique_ptr<Impl> self;
-        Vec2<uint32_t> image_size;
+        Size2<uint32_t> image_size;
         RenderResult();
         ~RenderResult();
     };
@@ -288,7 +334,7 @@ namespace PWEngine::GPU
         GPUImage* p_image;
         std::unique_ptr<RenderResult> temp;
         const RenderResult* get();
-        RenderResultBuilder(GPUImage* image, Vec2<uint32_t> image_size, bool is_depth);
+        RenderResultBuilder(GPUImage* image, Size2<uint32_t> image_size, bool is_depth);
         ~RenderResultBuilder();
     };
 
@@ -296,55 +342,13 @@ namespace PWEngine::GPU
     {
         RenderContext(GPUInstance* instance);
         RenderContext(GPUInstance* instance, size_t flight_fences_counts);
-        void setViewPort(Vec2<int32_t> offset, Vec2<uint32_t> size, Vec2<float> depth_area);
-        void setScissor(Vec2<int32_t> offset, Vec2<uint32_t> size);
-        void beginRendering(RenderResult* result, std::optional<Vec4<float>> background_color, bool is_use_depth);
+        void setViewPort(Size2<int32_t> offset, Size2<uint32_t> size, Size2<float> depth_area);
+        void setScissor(Size2<int32_t> offset, Size2<uint32_t> size);
+        void beginRendering(RenderResult* result, std::optional<Vec4> background_color, bool is_use_depth);
         void endRendering(RenderResult* result);
         void bindVertices(std::vector<IGPUBuffer*> buffers, std::vector<uint64_t> offset);
         void bindIndexs(IGPUBuffer* buffer, InputUintType size);
-        void draw(Vec2<uint64_t> vertex_range, Vec2<uint64_t> instance_range);
-    };
-/* -------- */
-/* instance */
-/* -------- */
-    class GPUInstance
-    {
-    private:
-        void createCommandPool();
-        void createInstance(GPUInstanceInfo info);
-        void createDevice();
-        std::timed_mutex visit_mtx;
-        
-        std::atomic<bool> is_stop = false;
-        std::atomic<bool> is_use_sumbit = false;
-
-        bool is_debug; 
-    public:
-        LogSystem* log;
-        struct Impl;
-        std::unique_ptr<Impl> self;
-        GPUInstance(LogSystem* log, GPUInstanceInfo info);
-        void waiteIdle();
-        template<typename F> void threadSafetyVisit(F&& func)
-        {
-            std::unique_lock<std::timed_mutex> lk(this->visit_mtx, std::defer_lock);
-            bool acquired = false;
-            while (!acquired && !is_stop.load())
-            {
-                acquired = lk.try_lock_for(std::chrono::milliseconds(1));
-                if (!acquired) continue;
-                if (this->is_use_sumbit.load()) {
-                    lk.unlock();
-                    acquired = false;
-                }
-            }
-            if (!acquired || is_stop.load()) return;
-
-            this->is_use_sumbit = true; 
-            func();
-            this->is_use_sumbit = false;
-        }
-        ~GPUInstance();
+        void draw(Size2<uint64_t> vertex_vector, Size2<uint64_t> instance_vector);
     };
 
 }
