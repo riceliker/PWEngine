@@ -32,7 +32,7 @@ SOFTWARE.
 #include <fstream>
 #include <array>
 
-namespace PWEngineFile::BitStream 
+namespace PWEngine::BitStream 
 {
     inline std::optional<std::vector<uint8_t>> readBinaryFile(std::string path)
     {
@@ -42,12 +42,12 @@ namespace PWEngineFile::BitStream
             return std::nullopt;
         }
 
-        std::streamsize file_bytes = file.tellg();
+        std::streamsize file_uint8_ts = file.tellg();
 
         file.seekg(0, std::ios::beg);
-        std::vector<uint8_t> buffer(static_cast<size_t>(file_bytes));
+        std::vector<uint8_t> buffer(static_cast<size_t>(file_uint8_ts));
 
-        if (!file.read(reinterpret_cast<char*>(buffer.data()), file_bytes))
+        if (!file.read(reinterpret_cast<char*>(buffer.data()), file_uint8_ts))
         {
             return std::nullopt;
         }
@@ -110,4 +110,5 @@ namespace PWEngineFile::BitStream
 
         return input == out;
     }
+
 }

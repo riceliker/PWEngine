@@ -2,10 +2,10 @@
 // Copyright (C) 2026 riceliker and all contributors
 #pragma once
 
-#include "PWEngine/format.hpp"
 #include "PWEngine/log.hpp"
 #include "PWEngine/math.hpp"
 #include "PWEngine/thread.hpp"
+#include "PWEngineFile/image.hpp"
 
 #include <atomic>
 #include <cstdint>
@@ -105,8 +105,8 @@ namespace PWEngine::Window
         void setWindowResolution(Size2<uint32_t> resolution);
         void setWindowTitle(std::string name);
         void setWindowPosition(Size2<uint32_t> position);
-        void setWindowIcon(Format::Image* image);
-        void setCursorIcon(Format::Image* image);
+        void setWindowIcon(Image::Image* image);
+        void setCursorIcon(Image::Image* image);
         void setMouseCursor(MouseInputMode mode);
         void updateInput();
     };

@@ -1,13 +1,12 @@
-#include "PWEngineFile/tga.hpp"
+
 #include "PWEngineCore/backend/gpu.hpp"
+#include "PWEngineFile/image.hpp"
 #include <cstddef>
-#include <cstdint>
 #include <cstring>
 #include <format>
 #include <memory>
 #include <optional>
 #include <string>
-#include <tuple>
 #include <vector>
 
 static const std::string hud_vertex_shader_code = R"(
@@ -101,8 +100,9 @@ struct HUDPipeline
 
         this->binding = this->layout->createBinding();
 
-        auto [image, image_err] = PWEngine::TGA::load("./assets/public/crosshair.tga");
-        PWEngine::sendLog(this->p_instance->log, PWEngine::LogType::Debug, std::format("Open obj file: Path:{}, Result: {}", "./assets/public/crosshair.tga", static_cast<uint8_t>(image_err)));
+        std::string err_msg = "";
+        auto image = PWEngine::Image::loadTGA("./assets/public/crosshair.tga", err_msg);
+        PWEngine::sendLog(this->p_instance->log, PWEngine::LogType::Debug, std::format("Open obj file: Path:{}, Result: {}", "./assets/public/crosshair.tga", err_msg));
         this->image = std::make_unique<PWEngine::GPU::GPUImage>(instance, image.get(), true, false);
         this->image_view = std::make_unique<PWEngine::GPU::GPUImageView>(this->image.get());
 

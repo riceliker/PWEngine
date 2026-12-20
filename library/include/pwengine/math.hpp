@@ -175,6 +175,17 @@ namespace PWEngine
         return {a.x - b.x, a.y - b.y};
     }
 
+    inline constexpr Vec2 operator*(float a, Vec2 b) noexcept
+    {
+        return {a * b.x, a * b.y};
+    }
+
+    inline constexpr Vec2 normal(Vec2 v) noexcept
+    {
+        float len = sqrt(v.x * v.x + v.y * v.y);
+        return { v.x / len, v.y / len };
+    }
+
     struct Vec3
     {
         float x; float y; float z;

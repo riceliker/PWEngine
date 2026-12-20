@@ -1,8 +1,9 @@
-#include "PWEngineCore/backend/app.hpp"
+#include "PWEngine/math.hpp"
 #include "PWEngineCore/backend/window.hpp"
-#include "PWEngineFile/tga.hpp"
+#include "PWEngineFile/image.hpp"
 #include "PWEngineCore/backend/gpu.hpp"
 #include "PWEngineFile/obj.hpp"
+#include "PWEngineCore/backend/Utils3D/camera.hpp"
 #include <cstddef>
 #include <cstdint>
 #include <cstring>
@@ -53,12 +54,6 @@ static const std::string scene_fragment_shader_code = R"(
     }
 )";
 
-struct CameraData
-{
-    PWEngine::Mat4 view;
-    PWEngine::Mat4 proj;
-};
-
 struct Mesh3D
 {
     PWEngine::GPU::GPUInstance* p_instance;
@@ -90,8 +85,9 @@ struct Mesh3D
         this->index_buffer = std::make_unique<PWEngine::GPU::GPULocalBuffer>(p_instance, PWEngine::GPU::BufferUsage::index,sizeof(uint32_t) * model->indices.size(), model->indices.data());
         this->vertex_count = model->vertices.size();
 
-        auto [image, image_err] = PWEngine::TGA::load(texture_path);
-        PWEngine::sendLog(this->p_instance->log, PWEngine::LogType::Debug, std::format("Open tga file: Path:{}, Result: {}", texture_path, static_cast<uint8_t>(image_err)));
+        std::string err_msg = "";
+        auto image = PWEngine::Image::loadTGA(texture_path, err_msg);
+        PWEngine::sendLog(this->p_instance->log, PWEngine::LogType::Debug, std::format("Open tga file: Path:{}, Result: {}", texture_path, err_msg));
         this->image = std::make_unique<PWEngine::GPU::GPUImage>(p_instance, image.get(), true, true);
 
         this->storage_model_buffer = std::make_unique<PWEngine::GPU::GPUBindingBuffer>(p_instance, PWEngine::GPU::BufferUsage::storage, sizeof(PWEngine::Mat4));
@@ -107,42 +103,52 @@ struct Mesh3D
     }
 };
 
-static inline void cameraMoveFromLook(PWEngine::Vec2 step, PWEngine::Vec3& position, PWEngine::Vec3& look_vector)
-{
-    position.x += step.x * look_vector.x;
-    position.y += step.x * look_vector.y;
-
-    position.x += step.y * look_vector.y;
-    position.y -= step.y * look_vector.x;
-}
-
-struct Camera
+struct ScenePipeline
 {
     PWEngine::GPU::GPUInstance* p_instance;
-    std::unique_ptr<PWEngine::GPU::DescriptorLayout> layout;
-    std::unique_ptr<PWEngine::GPU::GPUBindingBuffer> uniform_camera_buffer;
-    std::unique_ptr<PWEngine::GPU::DescriptorSet> binding;
+
+    std::unique_ptr<Mesh3D> ground;
+    std::unique_ptr<Mesh3D> model_mesh;
+    std::unique_ptr<PWEngine::Utils3D::Camera> camera;
+
+    std::unique_ptr<PWEngine::GPU::RenderPipeline> pipeline;
 
     bool is_in_screen = false;
     PWEngine::Vec2 last_mouse = {0 , 0};
     PWEngine::Vec2 look_degree = {0, 0};
-    PWEngine::Vec3 position = {0, 0, 0.4};
-    CameraData camera_data = {PWEngine::Mat4(1), PWEngine::Mat4(1)};
 
-    Camera(PWEngine::GPU::GPUInstance* instance)
+    ScenePipeline(PWEngine::GPU::GPUInstance* instance)
     {
         this->p_instance = instance;
-        std::vector<PWEngine::GPU::DescriptorInfo> binding_info = {
-            {0, 1, PWEngine::GPU::ShaderType::Vertex, PWEngine::GPU::BindingType::uniform},
-        };
-        this->layout = std::make_unique<PWEngine::GPU::DescriptorLayout>(this->p_instance, binding_info);
+        this->model_mesh = std::make_unique<Mesh3D>(instance, "./assets/shot_game/viking_room.obj", "./assets/shot_game/viking_room.tga");
+        this->ground = std::make_unique<Mesh3D>(instance, "./assets/public/box.obj", "./assets/shot_game/ground.tga");
+        this->camera = std::make_unique<PWEngine::Utils3D::Camera>(instance);
 
-        this->uniform_camera_buffer = std::make_unique<PWEngine::GPU::GPUBindingBuffer>(p_instance, PWEngine::GPU::BufferUsage::uniform, sizeof(CameraData));
-        this->binding = this->layout->createBinding();
-        this->binding->update(0, {uniform_camera_buffer.get()});
-    }
-    void updateCamera(PWEngine::App::WindowProcess* window, PWEngine::GPU::RenderResult* result)
+        PWEngine::GPU::RenderPipelineInfo pipeline_info = {
+            PWEngine::GPU::compilerShader(scene_vertex_shader_code, PWEngine::GPU::ShaderType::Vertex, "main").value(),
+            PWEngine::GPU::compilerShader(scene_fragment_shader_code, PWEngine::GPU::ShaderType::Fragment, "main").value(),
+            {{0,sizeof(PWEngine::Format::Vertex3D)}},
+            {
+                {0, 0, offsetof(PWEngine::Format::Vertex3D, position), PWEngine::GPU::VertexInput::Type::f32, PWEngine::GPU::VertexInput::Length::vec3},
+                {0, 1, offsetof(PWEngine::Format::Vertex3D, normal), PWEngine::GPU::VertexInput::Type::f32, PWEngine::GPU::VertexInput::Length::vec3},
+                {0, 2, offsetof(PWEngine::Format::Vertex3D, uv), PWEngine::GPU::VertexInput::Type::f32, PWEngine::GPU::VertexInput::Length::vec2},
+            },
+            {
+                this->camera->getLayout(),
+                this->model_mesh->layout.get(),
+            },
+            {{0, sizeof(float), PWEngine::GPU::ShaderType::Fragment}},
+            PWEngine::GPU::RenderPipelineInfo::VertexTopology::Triangle_List,
+            PWEngine::GPU::RenderPipelineInfo::CullMode::Front,
+            std::nullopt,
+            PWEngine::GPU::DepthStencilInfo{},
+        };
+        this->pipeline = std::make_unique<PWEngine::GPU::RenderPipeline>(this->p_instance, pipeline_info);        
+    } 
+
+    void updateCamera(PWEngine::GPU::RenderResult* result, PWEngine::Window::Window* window)
     {       
+        /* get window */
         if (window->current_input->is_window_hover && window->current_input->curr_key[static_cast<uint8_t>(PWEngine::Window::Key::M_Left)])
         {
             window->setMouseCursor(PWEngine::Window::MouseInputMode::disable);
@@ -155,7 +161,7 @@ struct Camera
             window->setMouseCursor(PWEngine::Window::MouseInputMode::show);
             is_in_screen = false;
         }
-            
+
         PWEngine::Vec2 current_mouse = last_mouse;
 
         PWEngine::Vec2 dm{0,0};
@@ -173,86 +179,50 @@ struct Camera
 
         last_mouse = current_mouse;
 
-        PWEngine::Vec3 look_vector = PWEngine::Vec3(
+        this->camera->look_vector = PWEngine::Vec3(
             cos(PWEngine::deg2rad(look_degree.y)),
             sin(PWEngine::deg2rad(look_degree.y)),
             sin(PWEngine::deg2rad(look_degree.x))
         );
 
         float speed = 0.04;
-        if (window->current_input->curr_key[static_cast<uint8_t>(PWEngine::Window::Key::K_W)])
-        {
-            cameraMoveFromLook({speed, 0}, position, look_vector);
-        } 
-        if (window->current_input->curr_key[static_cast<uint8_t>(PWEngine::Window::Key::K_S)]) 
-        {
-            cameraMoveFromLook({-speed, 0}, position, look_vector);
+        PWEngine::Vec2 move_plane_vertex = {0, 0};
+        bool is_plane_move = false;
+        if (window->current_input->curr_key[static_cast<uint8_t>(PWEngine::Window::Key::K_W)]) {
+            move_plane_vertex.x = 1;
+            is_plane_move = true;
         }
-        if (window->current_input->curr_key[static_cast<uint8_t>(PWEngine::Window::Key::K_A)])
-        {
-            cameraMoveFromLook({0, -speed}, position, look_vector);
+        if (window->current_input->curr_key[static_cast<uint8_t>(PWEngine::Window::Key::K_S)]) {
+            move_plane_vertex.x = -1;
+            is_plane_move = true;
         }
-        if (window->current_input->curr_key[static_cast<uint8_t>(PWEngine::Window::Key::K_D)]) 
-        {
-            cameraMoveFromLook({0, speed}, position, look_vector);
+        if (window->current_input->curr_key[static_cast<uint8_t>(PWEngine::Window::Key::K_A)]) {
+            move_plane_vertex.y = -1;
+            is_plane_move = true;
+        }
+        if (window->current_input->curr_key[static_cast<uint8_t>(PWEngine::Window::Key::K_D)]) {
+            move_plane_vertex.y = 1;
+            is_plane_move = true;
         }  
+        if (is_plane_move) {
+            this->  camera->movePlaneToLook(speed * PWEngine::normal(move_plane_vertex));
+        }
+        
 
         if (window->current_input->curr_key[static_cast<uint16_t>(PWEngine::Window::Key::K_Up)])
-        {
-            position.z += speed;
-        }
+        
+            this->camera->position.z += speed;
+        
         if (window->current_input->curr_key[static_cast<uint16_t>(PWEngine::Window::Key::K_Down)])
-        {
-            position.z -= speed;
-        }
-
-        camera_data = {
-            PWEngine::look(position, position + look_vector, PWEngine::Vec3(0.0f, 0.0f, 1.0f)),
-            PWEngine::perspective(PWEngine::deg2rad(60.0), result->image_size.x / (float) result->image_size.y, 0.01 , 100)
+            this->camera->position.z -= speed;
+        
+        this->camera->proj_mode = PWEngine::Utils3D::Perspective {
+            60,
+            0.01,
+            100
         };
-        camera_data.proj.rc(1, 1) *= -1;
-
-        memcpy(this->uniform_camera_buffer->map_pointer, &camera_data, sizeof(CameraData));
+        this->camera->update(result);
     } 
-};
 
-struct ScenePipeline
-{
-    PWEngine::GPU::GPUInstance* p_instance;
-
-    std::unique_ptr<Mesh3D> ground;
-    std::unique_ptr<Mesh3D> model_mesh;
-    std::unique_ptr<Camera> camera;
-
-    std::unique_ptr<PWEngine::GPU::RenderPipeline> pipeline;
-
-    ScenePipeline(PWEngine::GPU::GPUInstance* instance)
-    {
-        this->p_instance = instance;
-        this->model_mesh = std::make_unique<Mesh3D>(instance, "./assets/shot_game/viking_room.obj", "./assets/shot_game/viking_room.tga");
-        this->ground = std::make_unique<Mesh3D>(instance, "./assets/public/box.obj", "./assets/shot_game/ground.tga");
-        this->camera = std::make_unique<Camera>(instance);
-
-        PWEngine::GPU::RenderPipelineInfo pipeline_info = {
-            PWEngine::GPU::compilerShader(scene_vertex_shader_code, PWEngine::GPU::ShaderType::Vertex, "main").value(),
-            PWEngine::GPU::compilerShader(scene_fragment_shader_code, PWEngine::GPU::ShaderType::Fragment, "main").value(),
-            {{0,sizeof(PWEngine::Format::Vertex3D)}},
-            {
-                {0, 0, offsetof(PWEngine::Format::Vertex3D, position), PWEngine::GPU::VertexInput::Type::f32, PWEngine::GPU::VertexInput::Length::vec3},
-                {0, 1, offsetof(PWEngine::Format::Vertex3D, normal), PWEngine::GPU::VertexInput::Type::f32, PWEngine::GPU::VertexInput::Length::vec3},
-                {0, 2, offsetof(PWEngine::Format::Vertex3D, uv), PWEngine::GPU::VertexInput::Type::f32, PWEngine::GPU::VertexInput::Length::vec2},
-            },
-            {
-                this->camera->layout.get(),
-                this->model_mesh->layout.get(),
-            },
-            {{0, sizeof(float), PWEngine::GPU::ShaderType::Fragment}},
-            PWEngine::GPU::RenderPipelineInfo::VertexTopology::Triangle_List,
-            PWEngine::GPU::RenderPipelineInfo::CullMode::Front,
-            std::nullopt,
-            PWEngine::GPU::DepthStencilInfo{},
-        };
-        this->pipeline = std::make_unique<PWEngine::GPU::RenderPipeline>(this->p_instance, pipeline_info);        
-    } 
 };
 

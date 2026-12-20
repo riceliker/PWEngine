@@ -1,5 +1,6 @@
 #include "PWEngineCore/backend/window.hpp"
-#include "PWEngineFile/tga.hpp"
+#include "PWEngineCore/backend/app.hpp"
+#include "PWEngineFile/image.hpp"
 #include "PWEngine/format.hpp"
 #include "scene.hpp"
 #include "hud.hpp"
@@ -54,7 +55,8 @@ struct MyTask : public PWEngine::App::WindowProcess
         if (this->current_input != nullptr && this->current_input->is_window_should_close) return true; 
         source->playInLoop(this->audio_buffer.get(), 0.5);
 
-        if (this->current_input != nullptr) this->scene_pipeline->camera->updateCamera(this, result);
+        if (this->current_input != nullptr) this->scene_pipeline->updateCamera(result, this);
+
         /* mesh */
 
         std::vector<PWEngine::Mat4> mats = {
@@ -78,7 +80,7 @@ struct MyTask : public PWEngine::App::WindowProcess
             this->bindPipeline(this->scene_pipeline->pipeline.get());
             this->beginRendering(result, PWEngine::Vec4{0.52, 0.62, 0.65, 1}, true);
                 this->bindDescriptor(this->scene_pipeline->pipeline.get(), {
-                    this->scene_pipeline->camera->binding.get(), 
+                    this->scene_pipeline->camera->getDescriptor(), 
                     this->scene_pipeline->ground->binding.get()
                 });
                 this->bindVertices({this->scene_pipeline->ground->vertex_buffer.get()}, {0});
@@ -86,7 +88,7 @@ struct MyTask : public PWEngine::App::WindowProcess
                 this->draw({0, this->scene_pipeline->ground->vertex_count}, {0, ground_mats.size()});
             
                 this->bindDescriptor(this->scene_pipeline->pipeline.get(), {
-                    this->scene_pipeline->camera->binding.get(),
+                    this->scene_pipeline->camera->getDescriptor(),
                     this->scene_pipeline->model_mesh->binding.get()
                 });
                 this->bindVertices({this->scene_pipeline->model_mesh->vertex_buffer.get()}, {0});
@@ -124,8 +126,6 @@ int main()
     
     auto process = std::make_unique<MyTask>(&window_manager, &gpu_instance, &audio_instance);
     process->setWindowTitle("Shot Game Window");
-    auto [image, err] = PWEngine::TGA::load("./assets/icon.tga");
-    process->setWindowIcon(image.get());
     process->setWindowResolution({1280, 720});
 
     window_manager.createWindowProcess("main", std::move(process));

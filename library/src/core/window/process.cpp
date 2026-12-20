@@ -58,11 +58,11 @@ namespace PWEngine::Window
         glfwSetWindowPos(this->m_window->window, position.x, position.y);
     }
 
-    void Window::setWindowIcon(Format::Image* image)
+    void Window::setWindowIcon(Image::Image* image)
     {
         GLFWimage glfw_image{};
-        glfw_image.width = image->size.x;
-        glfw_image.height = image->size.y;
+        glfw_image.width = image->width;
+        glfw_image.height = image->height;
         glfw_image.pixels = image->data.data();
         glfwSetWindowIcon(this->m_window->window, 1, &glfw_image);
     }

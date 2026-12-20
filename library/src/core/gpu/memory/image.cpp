@@ -2,18 +2,14 @@
 #include <memory>
 namespace PWEngine::GPU 
 {
-    GPUImage::GPUImage(GPUInstance* instance, Format::Image* image, bool is_SRGB, bool is_use_mipmap)
-        : GPUImage(instance, {image->size, (is_SRGB)? ImageFormat::RGBA8_SRGB: ImageFormat::RGBA8_UNORM, image->depth, image->data.data()}, is_use_mipmap)
-    {}
-
-    GPUImage::GPUImage(GPUInstance* instance, ImageInfo image_info, bool is_use_mipmap) : self(std::make_unique<Impl>())
+    GPUImage::GPUImage(GPUInstance* instance, Image::Image* cpu_image, bool is_SRGB, bool is_use_mipmap) : self(std::make_unique<Impl>())
     {
         this->p_instance = instance;
 
-        size_t size = image_info.size.x * image_info.size.y * image_info.depth / 8;
+        size_t size = cpu_image->width * cpu_image->height * cpu_image->depth / 8;
         if (is_use_mipmap)
         {
-            uint32_t mip_level = std::max(log(std::max(image_info.size.x, image_info.size.y)), 1.0);
+            uint32_t mip_level = std::max(log(std::max(cpu_image->width, cpu_image->height)), 1.0);
             this->self->mip_level = mip_level;
             
         } 
@@ -42,7 +38,7 @@ namespace PWEngine::GPU
         /* copy data */
         void* temp;
         vkMapMemory(p_instance->self->device, staging_memory, 0, size, 0, &temp);
-        memcpy(temp, image_info.data, size);
+        memcpy(temp, cpu_image->data.data(), size);
         vkUnmapMemory(p_instance->self->device, staging_memory);
 
 
@@ -52,26 +48,17 @@ namespace PWEngine::GPU
         VkImageCreateInfo image_create_info{};
         image_create_info.sType = VK_STRUCTURE_TYPE_IMAGE_CREATE_INFO;
         image_create_info.imageType = VK_IMAGE_TYPE_2D;
-        image_create_info.extent.width = image_info.size.x;
-        image_create_info.extent.height = image_info.size.y;
+        image_create_info.extent.width = cpu_image->width;
+        image_create_info.extent.height = cpu_image->height;
         image_create_info.extent.depth = 1;
         image_create_info.mipLevels = this->self->mip_level;
         image_create_info.arrayLayers = 1;
-        switch (image_info.format) 
-        {
-        case ImageFormat::RGBA8_SRGB:
+        if (is_SRGB) {
             image_create_info.format = VK_FORMAT_R8G8B8A8_SRGB;
-        break;
-        case ImageFormat::RGB8_SRGB:
-            image_create_info.format = VK_FORMAT_R8G8B8_SRGB;
-        break;
-        case ImageFormat::RGBA8_UNORM:
+        } else {
             image_create_info.format = VK_FORMAT_R8G8B8A8_UNORM;
-        case ImageFormat::RGB8_UNORM:
-            image_create_info.format = VK_FORMAT_R8G8B8_UNORM;
-        case ImageFormat::D_F32_S_U8:
-            image_create_info.format = VK_FORMAT_D32_SFLOAT_S8_UINT;
         }
+
         image_create_info.tiling = VK_IMAGE_TILING_OPTIMAL;
         image_create_info.initialLayout = VK_IMAGE_LAYOUT_UNDEFINED;
         image_create_info.usage = VK_IMAGE_USAGE_TRANSFER_SRC_BIT | VK_IMAGE_USAGE_TRANSFER_DST_BIT | VK_IMAGE_USAGE_SAMPLED_BIT;
@@ -94,9 +81,9 @@ namespace PWEngine::GPU
 
         /* make image */
         transitionImageLayoutCommand(this->p_instance, this->self->mip_level, image, VK_FORMAT_R8G8B8A8_SRGB, VK_IMAGE_LAYOUT_UNDEFINED, VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL);
-        copyBufferToImageCommand(this->p_instance, staging_buffer, image, image_info.size);
+        copyBufferToImageCommand(this->p_instance, staging_buffer, image, {cpu_image->width, cpu_image->height});
 
-        generateMipmapCommand(this->p_instance, this->self->mip_level, image_info.size, image);
+        generateMipmapCommand(this->p_instance, this->self->mip_level, {cpu_image->width, cpu_image->height}, image);
         
         vkDestroyBuffer(this->p_instance->self->device, staging_buffer, nullptr);
         vkFreeMemory(this->p_instance->self->device, staging_memory, nullptr);

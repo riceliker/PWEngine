@@ -41,12 +41,6 @@ namespace PWEngine::Format
         std::vector<uint8_t> data;
     };
 
-    struct Image
-    {
-        Size2<uint32_t> size;
-        std::vector<uint8_t> data;
-        uint8_t depth;
-    };
 
     struct Vertex3D
     {    
@@ -54,6 +48,22 @@ namespace PWEngine::Format
         Vec3 normal;
         Vec2 uv;
     };
+
+    // struct Mesh3D
+    // {
+    //     std::vector<Vertex3D> vertices;
+    //     std::vector<uint32_t> indices;
+    //     Image albedo;
+    //     Image metal_rough;
+    //     Image normal;
+    //     Image occlusion;
+    //     Image emissive;
+
+    //     Vec4 albedo_factor;
+    //     Vec2 metal_rough_factor;
+    //     Vec3 emissive_factor;
+        
+    // };
 
     struct Model3D
     {

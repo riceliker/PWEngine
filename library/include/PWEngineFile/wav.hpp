@@ -34,7 +34,7 @@ namespace PWEngine::WAV
         auto result = std::make_unique<Format::Audio>();
 
         ErrorCode err_code = ErrorCode::Okay;
-        auto _file = PWEngineFile::BitStream::readBinaryFile(path);
+        auto _file = PWEngine::BitStream::readBinaryFile(path);
         if (!_file.has_value()) 
             return std::make_tuple(std::move(result), ErrorCode::CanNotOpenFile);
         
@@ -44,33 +44,33 @@ namespace PWEngine::WAV
 
         auto ptr = file.data();
         /* RIFF header */
-        uint32_t riff_header_number = PWEngineFile::BitStream::get32le(ptr);
-        if (!PWEngineFile::BitStream::isBlock({'R', 'I', 'F', 'F'}, riff_header_number)) 
+        uint32_t riff_header_number = PWEngine::BitStream::get32le(ptr);
+        if (!PWEngine::BitStream::isBlock({'R', 'I', 'F', 'F'}, riff_header_number)) 
             return std::make_tuple(std::move(result), ErrorCode::NotWavFile);
 
-        uint32_t chunk_size = PWEngineFile::BitStream::get32le(ptr);
+        uint32_t chunk_size = PWEngine::BitStream::get32le(ptr);
         if (chunk_size < 4) 
             return std::make_tuple(std::move(result), ErrorCode::NotWavFile);
 
-        uint32_t wav_number = PWEngineFile::BitStream::get32le(ptr);
-        if (!PWEngineFile::BitStream::isBlock({'W', 'A', 'V', 'E'}, wav_number)) 
+        uint32_t wav_number = PWEngine::BitStream::get32le(ptr);
+        if (!PWEngine::BitStream::isBlock({'W', 'A', 'V', 'E'}, wav_number)) 
 
             return std::make_tuple(std::move(result), ErrorCode::NotWavFile);
         /* format chuck */
-        uint32_t fmt_number = PWEngineFile::BitStream::get32le(ptr);
-        if (!PWEngineFile::BitStream::isBlock({'f', 'm', 't', ' '}, fmt_number)) 
+        uint32_t fmt_number = PWEngine::BitStream::get32le(ptr);
+        if (!PWEngine::BitStream::isBlock({'f', 'm', 't', ' '}, fmt_number)) 
             return std::make_tuple(std::move(result), ErrorCode::ErrorFormat);
 
-        uint32_t fmt_size = PWEngineFile::BitStream::get32le(ptr);
+        uint32_t fmt_size = PWEngine::BitStream::get32le(ptr);
         if (fmt_size != 16 && fmt_size != 18 && fmt_size != 40) 
             return std::make_tuple(std::move(result), ErrorCode::ErrorFormat);
 
-        uint16_t format_tag = PWEngineFile::BitStream::get16le(ptr);
-        uint16_t channels = PWEngineFile::BitStream::get16le(ptr);
-        uint32_t samples_per_second = PWEngineFile::BitStream::get32le(ptr);
-        uint32_t average_bytes_per_second = PWEngineFile::BitStream::get32le(ptr);
-        uint16_t block_align = PWEngineFile::BitStream::get16le(ptr);
-        uint16_t bits_per_sample = PWEngineFile::BitStream::get16le(ptr);
+        uint16_t format_tag = PWEngine::BitStream::get16le(ptr);
+        uint16_t channels = PWEngine::BitStream::get16le(ptr);
+        uint32_t samples_per_second = PWEngine::BitStream::get32le(ptr);
+        uint32_t average_uint8_ts_per_second = PWEngine::BitStream::get32le(ptr);
+        uint16_t block_align = PWEngine::BitStream::get16le(ptr);
+        uint16_t bits_per_sample = PWEngine::BitStream::get16le(ptr);
 
         result->channels = channels;
         result->sample_rate = samples_per_second;
@@ -78,13 +78,13 @@ namespace PWEngine::WAV
 
         uint16_t cb_size = 0;
         if (fmt_size > 16) {
-            cb_size = PWEngineFile::BitStream::get16le(ptr);
+            cb_size = PWEngine::BitStream::get16le(ptr);
         }
         uint16_t valid_bits_per_sample = 0;
         uint32_t channel_mask = 0;
         if (fmt_size > 18) {
-            valid_bits_per_sample = PWEngineFile::BitStream::get16le(ptr);
-            channel_mask = PWEngineFile::BitStream::get32le(ptr);
+            valid_bits_per_sample = PWEngine::BitStream::get16le(ptr);
+            channel_mask = PWEngine::BitStream::get32le(ptr);
 
 
             //TODO : sub format
@@ -107,23 +107,23 @@ namespace PWEngine::WAV
         }
 
         /* if fact */
-        uint32_t body_number = PWEngineFile::BitStream::get32le(ptr);
+        uint32_t body_number = PWEngine::BitStream::get32le(ptr);
         uint32_t sample_length = 0;
-        if (PWEngineFile::BitStream::isBlock({'f', 'a', 'c', 't'}, body_number)) {
-            uint32_t fact_size = PWEngineFile::BitStream::get32le(ptr);
+        if (PWEngine::BitStream::isBlock({'f', 'a', 'c', 't'}, body_number)) {
+            uint32_t fact_size = PWEngine::BitStream::get32le(ptr);
             //if (fact_size != 4) 
             //    return std::make_tuple(std::move(result), ErrorCode::ErrorFormat);
 
-            uint32_t sample_length = PWEngineFile::BitStream::get32le(ptr);
+            uint32_t sample_length = PWEngine::BitStream::get32le(ptr);
 
-            body_number = PWEngineFile::BitStream::get32le(ptr);
+            body_number = PWEngine::BitStream::get32le(ptr);
         }
-        if (!PWEngineFile::BitStream::isBlock({'d', 'a', 't', 'a'}, body_number)) 
+        if (!PWEngine::BitStream::isBlock({'d', 'a', 't', 'a'}, body_number)) 
             return std::make_tuple(std::move(result), ErrorCode::ErrorFormat);
 
-        uint32_t data_size = PWEngineFile::BitStream::get32le(ptr);
+        uint32_t data_size = PWEngine::BitStream::get32le(ptr);
 
-        result->total_samples = data_size / (channels + average_bytes_per_second);
+        result->total_samples = data_size / (channels + average_uint8_ts_per_second);
 
         std::vector<uint8_t> pcm_data;
         pcm_data.resize(data_size);

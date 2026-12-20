@@ -2,9 +2,9 @@
 // Copyright (C) 2026 riceliker and all contributors
 
 #pragma once
-#include "PWEngine/format.hpp"
 #include "PWEngine/math.hpp"
 #include "PWEngine/log.hpp"
+#include "PWEngineFile/image.hpp"
 
 #include <array>
 #include <cstddef>
@@ -218,8 +218,7 @@ namespace PWEngine::GPU
         GPUInstance* p_instance;
         struct Impl;
         std::unique_ptr<Impl> self;
-        GPUImage(GPUInstance* instance, Format::Image* image, bool is_SRGB, bool is_use_mipmap);
-        GPUImage(GPUInstance* instance, ImageInfo image_info, bool is_use_mipmap);
+        GPUImage(GPUInstance* instance, Image::Image* image, bool is_SRGB, bool is_use_mipmap);
         ~GPUImage();
     };
 
