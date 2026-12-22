@@ -28,7 +28,7 @@
 #include <assert.h>
 #include <limits.h>
 
-namespace PWEngineFile::Tinf {
+namespace PWEngine::Tinf {
 	/* -------------------------------------------------------------
 	| ▒███████▓   ▓████████  ████████ ▒██  ███     ██  █████████ |
 	| ▒██    ███  ▓██        ██▓      ▒██  ████▓   ██  ███       |

@@ -1,6 +1,6 @@
-
-#include "PWEngineCore/backend/gpu.hpp"
+#include "PWEngineBackend/gpu.hpp"
 #include "PWEngineFile/image.hpp"
+#include "PWEngineBackend/shader.hpp"
 #include <cstddef>
 #include <cstring>
 #include <format>
@@ -64,8 +64,8 @@ struct HUDPipeline
         this->layout = std::make_unique<PWEngine::GPU::DescriptorLayout>(instance, uniform_binding_info);
 
         PWEngine::GPU::RenderPipelineInfo pipeline_info = {
-            PWEngine::GPU::compilerShader(hud_vertex_shader_code, PWEngine::GPU::ShaderType::Vertex, "main").value(),
-            PWEngine::GPU::compilerShader(hud_fragment_shader_code, PWEngine::GPU::ShaderType::Fragment, "main").value(),
+            PWEngine::Shader::compilerShader(hud_vertex_shader_code, PWEngine::Shader::ShaderType::Vertex, "main").value(),
+            PWEngine::Shader::compilerShader(hud_fragment_shader_code, PWEngine::Shader::ShaderType::Fragment, "main").value(),
             {{0,sizeof(MyVertex)}},
             {
                 {0, 0, offsetof(MyVertex, position), PWEngine::GPU::VertexInput::Type::f32, PWEngine::GPU::VertexInput::Length::vec2},
@@ -88,7 +88,7 @@ struct HUDPipeline
                     }
                 }, {0, 0, 0, 0}
             },
-            std::nullopt,
+            false
         };
         this->pipeline = std::make_unique<PWEngine::GPU::RenderPipeline>(instance, pipeline_info);
         float crosshair_size = 0.05;

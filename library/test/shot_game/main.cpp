@@ -1,12 +1,11 @@
-#include "PWEngineCore/backend/window.hpp"
-#include "PWEngineCore/backend/app.hpp"
-#include "PWEngineFile/image.hpp"
+#include "PWEngineBackend/window.hpp"
+#include "PWEngineBackend/app.hpp"
 #include "PWEngine/format.hpp"
 #include "scene.hpp"
 #include "hud.hpp"
 
-#include "PWEngineCore/backend/audio.hpp"
-#include "PWEngineCore/backend/gpu.hpp"
+#include "PWEngineBackend/audio.hpp"
+#include "PWEngineBackend/gpu.hpp"
 #include "PWEngine/math.hpp"
 #include "PWEngineFile/wav.hpp"
 

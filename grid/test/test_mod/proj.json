@@ -1,0 +1,11 @@
+{
+    "ModID": "test_mod",
+    "GridAPIVersion": [0, 1],
+    "ModInfo" : {
+        "name": "Test Mod",
+        "author": ["riceliker"],
+        "description": "A test mod to test grid framework",
+        "version": [1, 0, 0]
+    }
+    
+}

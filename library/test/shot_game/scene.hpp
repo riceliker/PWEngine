@@ -1,9 +1,10 @@
 #include "PWEngine/math.hpp"
-#include "PWEngineCore/backend/window.hpp"
+#include "PWEngineBackend/window.hpp"
 #include "PWEngineFile/image.hpp"
-#include "PWEngineCore/backend/gpu.hpp"
+#include "PWEngineBackend/gpu.hpp"
 #include "PWEngineFile/obj.hpp"
-#include "PWEngineCore/backend/Utils3D/camera.hpp"
+#include "PWEngineFrontend/Utils3D/camera.hpp"
+#include "PWEngineBackend/shader.hpp"
 #include <cstddef>
 #include <cstdint>
 #include <cstring>
@@ -125,8 +126,8 @@ struct ScenePipeline
         this->camera = std::make_unique<PWEngine::Utils3D::Camera>(instance);
 
         PWEngine::GPU::RenderPipelineInfo pipeline_info = {
-            PWEngine::GPU::compilerShader(scene_vertex_shader_code, PWEngine::GPU::ShaderType::Vertex, "main").value(),
-            PWEngine::GPU::compilerShader(scene_fragment_shader_code, PWEngine::GPU::ShaderType::Fragment, "main").value(),
+            PWEngine::Shader::compilerShader(scene_vertex_shader_code, PWEngine::Shader::ShaderType::Vertex, "main").value(),
+            PWEngine::Shader::compilerShader(scene_fragment_shader_code, PWEngine::Shader::ShaderType::Fragment, "main").value(),
             {{0,sizeof(PWEngine::Format::Vertex3D)}},
             {
                 {0, 0, offsetof(PWEngine::Format::Vertex3D, position), PWEngine::GPU::VertexInput::Type::f32, PWEngine::GPU::VertexInput::Length::vec3},
@@ -141,7 +142,7 @@ struct ScenePipeline
             PWEngine::GPU::RenderPipelineInfo::VertexTopology::Triangle_List,
             PWEngine::GPU::RenderPipelineInfo::CullMode::Front,
             std::nullopt,
-            PWEngine::GPU::DepthStencilInfo{},
+            true
         };
         this->pipeline = std::make_unique<PWEngine::GPU::RenderPipeline>(this->p_instance, pipeline_info);        
     } 

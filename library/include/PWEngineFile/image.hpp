@@ -427,7 +427,7 @@ namespace PWEngine::Image
         std::vector<uint8_t> inflate_data(except);
         uint32_t inflate_data_size = except;
         
-        auto res = PWEngineFile::Tinf::zlib_uncompress(inflate_data.data(), &inflate_data_size, zlib_data.data(), zlib_data.size());
+        auto res = PWEngine::Tinf::zlib_uncompress(inflate_data.data(), &inflate_data_size, zlib_data.data(), zlib_data.size());
         if (res != 0) {
             err_msg = "Can not uncompress zlib data: " + path + ". Tinf Code:" + std::to_string(res) + ".";
             return std::move(result);

@@ -4,6 +4,8 @@ $same($is_macos, "macos", __platform__)
     standard_library("libc++")
     library_header("./library/include")
     library_header("./library/src")
+    library_header("./grid/include")
+    library_header("./grid/src")
     :if(is_macos)
         framework("Metal")
         framework("Cocoa")
@@ -13,6 +15,7 @@ $same($is_macos, "macos", __platform__)
     library_header(vulkan_header)
     library_header(shaderc_header)
     library_header(openal_soft_header)
+    library_header(quick_js_header)
     compiler_debug()
    
 ;
@@ -28,6 +31,10 @@ $same($is_macos, "macos", __platform__)
 	#add_file("./library/test/test.cpp")
 ;
 
+# @files("grid")
+#     recursion_folder("./grid/src", ".cpp")
+# ;
+
 @project("PWEngine", "shared")
     source_files("PWEngine")
     add_library(glfw_library)
@@ -36,9 +43,14 @@ $same($is_macos, "macos", __platform__)
     add_library(openal_soft_library)
     :if(is_macos)
         add_library(molten_vk_library)
-        
     :fi
 ;
+
+# @project("PWGrid", "binary")
+#     source_files("grid")
+#     add_library("./build/libPWEngine.dylib")
+#     add_library(quick_js_library)
+# ;
 
 @project("test", "binary")
 	source_files("test")

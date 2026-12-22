@@ -1,7 +1,7 @@
 #include "PWEngine/math.hpp"
-#include "PWEngineCore/backend/app.hpp"
-#include "PWEngineCore/backend/gpu.hpp"
-#include "PWEngineCore/backend/window.hpp"
+#include "PWEngineBackend/app.hpp"
+#include "PWEngineBackend/gpu.hpp"
+#include "PWEngineBackend/window.hpp"
 #include <memory>
 
 static const std::string vertex_shader = R"(

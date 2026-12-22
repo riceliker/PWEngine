@@ -1,0 +1,6 @@
+{
+    "GridVersion": [0, 1],
+    "ModPath" : [
+        "./test_mod"
+    ]
+}
