@@ -69,7 +69,6 @@ struct Mesh3D
     std::unique_ptr<PWEngine::GPU::GPUBindingBuffer> storage_model_buffer;
 
     std::unique_ptr<PWEngine::GPU::GPUImage> image;
-    std::unique_ptr<PWEngine::GPU::GPUImageView> image_view;
 
     Mesh3D(PWEngine::GPU::GPUInstance* instance, std::string model_path, std::string texture_path)
     {
@@ -92,10 +91,9 @@ struct Mesh3D
         this->image = std::make_unique<PWEngine::GPU::GPUImage>(p_instance, image.get(), true, true);
 
         this->storage_model_buffer = std::make_unique<PWEngine::GPU::GPUBindingBuffer>(p_instance, PWEngine::GPU::BufferUsage::storage, sizeof(PWEngine::Mat4));
-        this->image_view = std::make_unique<PWEngine::GPU::GPUImageView>(this->image.get());
 
         this->binding = this->layout->createBinding();
-        this->binding->update(0, {this->image_view.get(), this->storage_model_buffer.get()});
+        this->binding->update(0, {this->image.get(), this->storage_model_buffer.get()});
     }
 
     void setData(std::vector<PWEngine::Mat4>* transform)

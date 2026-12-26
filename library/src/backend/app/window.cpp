@@ -70,12 +70,7 @@ namespace PWEngine::App
         }
     }
 
-    uint32_t WindowProcess::getMaxFlightFences()
-    {
-        return 1;
-    }
-
-    WindowProcess::WindowProcess(PWEngine::Window::WindowManager* manager, GPU::GPUInstance* instance, uint32_t flight_fence_counts) : RenderContext(instance), Window(manager), m_swapchain(std::make_unique<Swapchain>())
+    WindowProcess::WindowProcess(PWEngine::Window::WindowManager* manager, GPU::GPUInstance* instance, uint32_t max_flight_fences) : RenderContext(instance, max_flight_fences), Window(manager), max_flight_fences(max_flight_fences), m_swapchain(std::make_unique<Swapchain>())
     {
         VkSurfaceKHR surface;
         auto res = glfwCreateWindowSurface(instance->self->instance, this->m_window->window, nullptr, &surface);
@@ -302,7 +297,7 @@ namespace PWEngine::App
                 sendLog(this->p_instance->log, LogType::Error, "failed to Present swapchain image!");
         }); 
 
-        this->flight_fences_index = (this->flight_fences_index + 1) % getMaxFlightFences();
+        this->flight_fences_index = (this->flight_fences_index + 1) % max_flight_fences;
         if (result) {
             this->waitFence();
         }

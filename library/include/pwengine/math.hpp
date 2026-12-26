@@ -163,6 +163,7 @@ namespace PWEngine
         float x; float y;
         Vec2(float x, float y):x(x), y(y){}
         Vec2(){}
+        inline constexpr bool operator==(const Vec2&) const = default;
     };
 
     inline constexpr Vec2 operator+(Vec2 a, Vec2 b) noexcept

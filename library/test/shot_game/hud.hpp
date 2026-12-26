@@ -53,7 +53,6 @@ struct HUDPipeline
     std::unique_ptr<PWEngine::GPU::GPULocalBuffer> vertex_buffer;
     std::unique_ptr<PWEngine::GPU::GPUBindingBuffer> uniform_buffer;
     std::unique_ptr<PWEngine::GPU::GPUImage> image;
-    std::unique_ptr<PWEngine::GPU::GPUImageView> image_view;
 
     HUDPipeline(PWEngine::GPU::GPUInstance* instance)
     {
@@ -104,8 +103,7 @@ struct HUDPipeline
         auto image = PWEngine::Image::loadTGA("./assets/public/crosshair.tga", err_msg);
         PWEngine::sendLog(this->p_instance->log, PWEngine::LogType::Debug, std::format("Open obj file: Path:{}, Result: {}", "./assets/public/crosshair.tga", err_msg));
         this->image = std::make_unique<PWEngine::GPU::GPUImage>(instance, image.get(), true, false);
-        this->image_view = std::make_unique<PWEngine::GPU::GPUImageView>(this->image.get());
 
-        this->binding->update(0, {this->image_view.get()});
+        this->binding->update(0, {this->image.get()});
     }
 };

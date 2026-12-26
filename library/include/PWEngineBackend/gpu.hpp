@@ -203,19 +203,6 @@ namespace PWEngine::GPU
         ~GPUImage();
     };
 
-    class GPUImageView
-    {
-    private:
-        void createTextureView();
-        void createTextureSampler();
-    public:
-        GPUImage* p_image;
-        struct Impl;
-        std::unique_ptr<Impl> self;
-        GPUImageView(GPUImage* image);
-        ~GPUImageView();
-    };
-
 /* -------- */
 /* pipeline */
 /* -------- */
@@ -270,7 +257,7 @@ namespace PWEngine::GPU
         DescriptorLayout* p_layout;
         DescriptorSet(DescriptorLayout* layout);
         ~DescriptorSet();
-        void update(uint32_t start_offset, std::vector<std::variant<IGPUBuffer*, GPUImageView*>> objects);
+        void update(uint32_t start_offset, std::vector<std::variant<IGPUBuffer*, GPUImage*>> objects);
     };
 
 /* ---- */
@@ -285,10 +272,8 @@ namespace PWEngine::GPU
         uint32_t flight_fences_index = 0;
         GPUInstance* p_instance;
         
-        IContext(GPUInstance* instance);
+        IContext(GPUInstance* instance, uint32_t max_flight_fences);
         virtual ~IContext();
-
-        virtual uint32_t getMaxFlightFences();
         void waitFence();
         void resetFence();
         void beginCommand();
@@ -297,7 +282,7 @@ namespace PWEngine::GPU
 
     struct ComputeContext : public IContext
     {
-        ComputeContext(GPUInstance* instance);
+        ComputeContext(GPUInstance* instance, uint32_t max_flight_fences);
 
         void bindPipeline(IPipeline *pipeline);
         void bindDescriptor(IPipeline* pipeline, std::vector<DescriptorSet*> bindings);
@@ -325,10 +310,10 @@ namespace PWEngine::GPU
 
     struct RenderContext : public ComputeContext
     {
-        RenderContext(GPUInstance* instance);
+        RenderContext(GPUInstance* instance, uint32_t max_flight_fences);
         void setViewPort(Size2<int32_t> offset, Size2<uint32_t> size, Size2<float> depth_area);
         void setScissor(Size2<int32_t> offset, Size2<uint32_t> size);
-        void beginRendering(RenderResult* result, std::optional<Vec4> background_color, bool is_use_depth);
+        void beginRendering(RenderResult* result, std::optional<Color> background_color, bool is_use_depth);
         void endRendering(RenderResult* result);
         void bindVertices(std::vector<IGPUBuffer*> buffers, std::vector<uint64_t> offset);
         void bindIndexs(IGPUBuffer* buffer, InputUintType size);

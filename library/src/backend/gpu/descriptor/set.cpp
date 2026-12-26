@@ -1,4 +1,4 @@
-#include "_binding.hpp"
+#include "_descriptor.hpp"
 #include "../instance/_instance.hpp"
 #include "../memory/_memory.hpp"
 #include <memory>
@@ -35,7 +35,7 @@ namespace PWEngine::GPU
         
     }
 
-    void DescriptorSet::update(uint32_t start_offset, std::vector<std::variant<IGPUBuffer*, GPUImageView*>> objects)
+    void DescriptorSet::update(uint32_t start_offset, std::vector<std::variant<IGPUBuffer*, GPUImage*>> objects)
     {
         std::vector<VkDescriptorBufferInfo> buffer_info{};
         std::vector<VkDescriptorImageInfo> image_info{};

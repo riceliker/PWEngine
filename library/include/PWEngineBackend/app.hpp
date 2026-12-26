@@ -21,12 +21,12 @@ namespace PWEngine::App
         bool process(double delta) override;
         Size2<uint32_t> window_size;
         uint32_t swapchain_image_index = 0;
+        const uint32_t max_flight_fences;
     public:
         struct Swapchain;
         std::unique_ptr<Swapchain> m_swapchain;
         WindowProcess(PWEngine::Window::WindowManager* manager, GPU::GPUInstance* instance, uint32_t flight_fence_counts);
         ~WindowProcess();
-        uint32_t getMaxFlightFences() override;
         virtual bool process(GPU::RenderResult* main_result, double delta) = 0;
         void endCommand() override;
     };

@@ -1,5 +1,5 @@
 #include "../instance/_instance.hpp"
-#include "../binding/_binding.hpp"
+#include "../descriptor/_descriptor.hpp"
 #include "_pipeline.hpp"
 
 #include <cstdint>

@@ -1,5 +1,5 @@
 #include "PWEngineBackend/gpu.hpp"
-#include "../binding/_binding.hpp"
+#include "../descriptor/_descriptor.hpp"
 #include "../pipeline/_pipeline.hpp"
 #include "_context.hpp"
 #include <cstdint>
@@ -8,7 +8,7 @@
 
 namespace PWEngine::GPU
 {
-    ComputeContext::ComputeContext(GPUInstance* instance) : PWEngine::GPU::IContext(instance)
+    ComputeContext::ComputeContext(GPUInstance* instance, uint32_t max_flight_fences) : PWEngine::GPU::IContext(instance, max_flight_fences)
     {
     }
 

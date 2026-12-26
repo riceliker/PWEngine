@@ -39,10 +39,7 @@ namespace PWEngine::GPU
         uint32_t mip_level;
         VkImage image;
         VkDeviceMemory memory;
-    };
 
-    struct GPUImageView::Impl
-    {
         VkImageView view;
         VkSampler sampler;
     };

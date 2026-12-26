@@ -1,6 +1,7 @@
 #include "PWEngine/math.hpp"
 #include "PWEngineBackend/app.hpp"
 #include "PWEngineBackend/gpu.hpp"
+#include "PWEngineBackend/shader.hpp"
 #include "PWEngineBackend/window.hpp"
 #include <memory>
 
@@ -43,8 +44,8 @@ public:
         PWEngine::App::WindowProcess(manager, p_instance, 3)
     {
         PWEngine::GPU::RenderPipelineInfo info {
-            .vertex_shader_code = PWEngine::GPU::compilerShader(vertex_shader, PWEngine::GPU::ShaderType::Vertex, "main").value(),
-            .fragment_shader_code = PWEngine::GPU::compilerShader(fragment_shader, PWEngine::GPU::ShaderType::Fragment, "main").value(),
+            .vertex_shader_code = PWEngine::Shader::compilerShader(vertex_shader, PWEngine::Shader::ShaderType::Vertex, "main").value(),
+            .fragment_shader_code = PWEngine::Shader::compilerShader(fragment_shader, PWEngine::Shader::ShaderType::Fragment, "main").value(),
             .vertex_binding = {},
             .vertex_formats = {},
             .binding_layout = {},
@@ -52,7 +53,7 @@ public:
             .topology = PWEngine::GPU::RenderPipelineInfo::VertexTopology::Triangle_List,
             .cull_mode = PWEngine::GPU::RenderPipelineInfo::CullMode::None,
             .color_blend = {},
-            .depth_stencil = {}
+            .is_use_depth_stencil = false
         };
         this->pipeline = std::make_unique<PWEngine::GPU::RenderPipeline>(p_instance, info);
     }
@@ -65,7 +66,7 @@ public:
             this->setScissor({0, 0}, result->image_size);
             this->setViewPort({0, 0}, result->image_size, {0, 1});
             this->bindPipeline(this->pipeline.get());
-            this->beginRendering(result, PWEngine::Vec4{0, 0, 0, 0}, false);
+            this->beginRendering(result, PWEngine::Color{0, 0, 0, 0}, false);
                 this->draw({0, 3}, {0, 1});
             this->endRendering(result);
         this->endCommand();

@@ -6,26 +6,26 @@
 
 namespace PWEngine::GPU
 {
-    IContext::IContext(GPUInstance* instance) : m_context(std::make_unique<Context>())
+    IContext::IContext(GPUInstance* instance, uint32_t max_flight_fences) : m_context(std::make_unique<Context>())
     {
         this->p_instance = instance;
         /* create fences */
         std::vector<VkFence> in_flight_fences;
-        in_flight_fences.resize(getMaxFlightFences());
+        in_flight_fences.resize(max_flight_fences);
 
         VkFenceCreateInfo fence_info{};
         fence_info.sType = VK_STRUCTURE_TYPE_FENCE_CREATE_INFO;
         fence_info.flags = VK_FENCE_CREATE_SIGNALED_BIT;
 
         std::vector<VkSemaphore> wait_semaphores;
-        wait_semaphores.resize(getMaxFlightFences());
+        wait_semaphores.resize(max_flight_fences);
         std::vector<VkSemaphore> signal_semaphores;
-        signal_semaphores.resize(getMaxFlightFences());
+        signal_semaphores.resize(max_flight_fences);
 
         VkSemaphoreCreateInfo semaphore_info{};
         semaphore_info.sType = VK_STRUCTURE_TYPE_SEMAPHORE_CREATE_INFO;
 
-        for (size_t i = 0; i < getMaxFlightFences(); i++) {
+        for (size_t i = 0; i < max_flight_fences; i++) {
             if (vkCreateFence(this->p_instance->self->device, &fence_info, nullptr, &in_flight_fences[i]) != VK_SUCCESS) {
                 sendLog(this->p_instance->log, LogType::Error, "failed to create fence!");
             }
@@ -44,7 +44,7 @@ namespace PWEngine::GPU
         /* create command pool */
         VkCommandPool command_pool;
         std::vector<VkCommandBuffer> command_buffers;
-        command_buffers.resize(getMaxFlightFences());
+        command_buffers.resize(max_flight_fences);
 
         QueueFamilyIndices queue_family_indices = findQueueFamilies(this->p_instance->self->adapter);
 
@@ -68,11 +68,6 @@ namespace PWEngine::GPU
         /* move */
         this->m_context->command_pool = command_pool;
         this->m_context->command_buffers = std::move(command_buffers);
-    }
-
-    uint32_t IContext::getMaxFlightFences()
-    {
-        return 1;
     }
 
     IContext::~IContext()

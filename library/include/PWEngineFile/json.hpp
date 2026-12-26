@@ -115,12 +115,17 @@ namespace PWEngine::JSON
         std::unordered_map<JsonValue*, std::unique_ptr<JsonValue>> value_owner;
     public:
         JsonAST();
-        std::tuple<JsonReadError, size_t> load(std::string& text);
+        std::tuple<JsonReadError, size_t> load(const std::string& text);
         JsonNode* getRoot() { return this->root; }
         std::optional<std::string> toString(size_t max_depth);
-        [[deprecated("At next version, we will use not recursion version")]]
+        //[[deprecated("At next version, we will use not recursion version")]]
         void toString_r(bool& is_okay, std::string& result, JsonNode* next_node, size_t depth);
         friend class JsonNode;
+        JsonAST(JsonAST&&) = default;
+        JsonAST& operator=(JsonAST&&) = default;
+
+        JsonAST(const JsonAST&) = delete;
+        JsonAST& operator=(const JsonAST&) = delete;
     };
 
     class JsonNode 
@@ -130,7 +135,7 @@ namespace PWEngine::JSON
         JsonObject* next_node_object;
         JsonArray* next_node_array;
         JsonValue* value;
-        [[deprecated("At next version, we will use not recursion version")]]
+        //[[deprecated("At next version, we will use not recursion version")]]
         void clear_r(bool& is_okay, bool is_from, size_t depth);
     public:
         bool clear(size_t max_depth);
@@ -139,6 +144,33 @@ namespace PWEngine::JSON
         std::optional<JsonNode*> getByKey(const char* key);
         std::optional<JsonNode*> getByIndex(size_t index);
         std::optional<JsonValue*> getValue();
+        template<typename T> std::optional<T> getValueByKey(const char* key) 
+        {
+            auto _node = this->getByKey(key);
+            if (!_node.has_value()) return std::nullopt;
+            auto _value = _node.value()->getValue();
+            if (!_value.has_value()) return std::nullopt;
+            auto value = _value.value()->as<T>();
+            if (!value.has_value()) return std::nullopt;
+            return value.value();
+        }
+        template<typename T> std::optional<T> getValueByIndex(size_t index) 
+        {
+            auto _node = this->getByIndex(index);
+            if (!_node.has_value()) return std::nullopt;
+            auto _value = _node.value()->getValue();
+            if (!_value.has_value()) return std::nullopt;
+            auto value = _value.value()->as<T>();
+            if (!value.has_value()) return std::nullopt;
+            return value.value();
+        }
+        template<typename T> std::optional<T> getValue()
+        {
+            if (!this->getValue().has_value()) return std::nullopt;
+            auto value = this->getValue().value();
+            if (!value->as<T>().has_value()) return std::nullopt;
+            return value->as<T>().value();
+        }
         bool removeByIndex(size_t index, size_t max_depth);
         bool removeByKey(const char* key, size_t max_depth);
         template<class ...Args> void setValue(Args&& ...args);
@@ -454,7 +486,7 @@ namespace PWEngine::JSON
         return key >= '0' && key <= '9';
     }
 
-    static inline std::unique_ptr<std::vector<Token>> lexer(std::string& code)
+    static inline std::unique_ptr<std::vector<Token>> lexer(const std::string& code)
     {
         auto token_list =  std::make_unique<std::vector<Token>>();
         size_t word_index = 0;
@@ -522,7 +554,7 @@ namespace PWEngine::JSON
     }
 
     /* parser */
-    inline std::tuple<JsonReadError, size_t> JsonAST::load(std::string& text)
+    inline std::tuple<JsonReadError, size_t> JsonAST::load(const std::string& text)
     {
         JsonReadError err_info = JsonReadError::Okay;
         size_t err_line = 0;

@@ -9,7 +9,7 @@
 
 namespace PWEngine::GPU 
 {
-    RenderContext::RenderContext(GPUInstance* instance) : ComputeContext(instance)
+    RenderContext::RenderContext(GPUInstance* instance, uint32_t max_flight_fences) : ComputeContext(instance, max_flight_fences)
     {
     }
     void RenderContext::setViewPort(Size2<int32_t> offset, Size2<uint32_t> size, Size2<float> depth_area)
@@ -32,7 +32,7 @@ namespace PWEngine::GPU
         vkCmdSetScissor(this->m_context->command_buffers[this->flight_fences_index], 0, 1, &scissor);            
     }
 
-    void RenderContext::beginRendering(RenderResult* result, std::optional<Vec4> background_color, bool is_use_depth)
+    void RenderContext::beginRendering(RenderResult* result, std::optional<Color> background_color, bool is_use_depth)
     {
         // Swapchain Color Image barrier
         VkImageMemoryBarrier color_barrier{};
@@ -80,7 +80,7 @@ namespace PWEngine::GPU
         color_attachment_info.loadOp = (background_color.has_value())? VK_ATTACHMENT_LOAD_OP_CLEAR: VK_ATTACHMENT_LOAD_OP_LOAD;
         color_attachment_info.storeOp = VK_ATTACHMENT_STORE_OP_STORE;
         auto color = background_color.value_or({0, 0, 0, 0});
-        color_attachment_info.clearValue.color = {{color.x ,color.y ,color.z, color.w}};
+        color_attachment_info.clearValue.color = {{color.r / 256.0f , color.g / 256.0f , color.b / 256.0f, color.a / 256.0f}};
 
         VkRenderingAttachmentInfo depth_attachment_info{};
         depth_attachment_info.sType = VK_STRUCTURE_TYPE_RENDERING_ATTACHMENT_INFO;

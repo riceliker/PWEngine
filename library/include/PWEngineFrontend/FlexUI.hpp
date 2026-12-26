@@ -1,34 +1,90 @@
 #pragma once
 
+#include "PWEngine/math.hpp"
 #include "PWEngineBackend/app.hpp"
 #include "PWEngineBackend/gpu.hpp"
 
+#include "PWEngineFile/image.hpp"
+#include "PWEngineFile/json.hpp"
 
+#include <memory>
+#include <string>
+#include <type_traits>
+#include <unordered_map>
+#include <vector>
 
 namespace PWEngine::FlexUI 
 {
-    static constexpr std::string vertex_shader_code = R"(
-    
-    )";
+    struct FlexUIVertex 
+    {
+        Vec2 position;
+        Vec2 uv;
+        bool operator==(const FlexUIVertex&) const = default;
+    }; 
 
+    class CanvasScene; 
+    class UIContainer;
+    class UIMargin;
+    class UIBox;
 
-    // class CanvasScene : GPU::RenderPipeline
-    // {
-    //     CanvasScene(App::WindowProcess* procsss) 
-    //     : GPU::RenderPipeline(procsss->p_instance, {
-    //         compil
-    //         std::variant<std::vector<char>, std::vector<uint32_t>> fragment_shader_code;
-    //         std::vector<VertexBinding> vertex_binding;
-    //         std::vector<VertexInput> vertex_formats;
-    //         std::vector<DescriptorLayout*> binding_layout;
-    //         std::vector<PushConstant> push_constant_layout;
-    //         enum class VertexTopology {Triangle_List, Triangle_Strip} topology;
-    //         enum class CullMode {Front, Back, None} cull_mode;
-    //         std::optional<ColorBlend> color_blend;
-    //         std::optional<DepthStencilInfo> depth_stencil;
-    //     }) 
-    //     {
+    struct Rect
+    {
+    private:
+        std::vector<FlexUIVertex> curr_vertex;
+    public:
+        std::unique_ptr<GPU::GPUBindingBuffer> vertex_buffer;
+        std::unique_ptr<GPU::DescriptorSet> set;
+        Rect(GPU::DescriptorLayout* layout)
+        {
+            this->vertex_buffer = std::make_unique<GPU::GPUBindingBuffer>(layout->p_instance, GPU::BufferUsage::vertex, 6 * sizeof(FlexUIVertex));
+            this->set = layout->createBinding();
+        }
 
-    //     }
-    // }
+        void setVertex(Vec2 begin_pos, Vec2 end_pos, Vec2 begin_uv, Vec2 end_uv)
+        {
+            std::vector<FlexUIVertex> vertex = {
+                {begin_pos, begin_uv}, {end_pos, end_uv}, {{end_pos.x, begin_pos.y}, {end_uv.x, begin_uv.y}},
+                {begin_pos, begin_uv}, {end_pos, end_uv}, {{begin_pos.x, end_pos.y}, {begin_uv.x, end_uv.y}}
+            };
+            if (vertex != curr_vertex) {
+                memcpy(vertex_buffer->map_pointer, vertex.data(), 6 * sizeof(FlexUIVertex));
+                curr_vertex = vertex;
+            }
+        }
+
+        void bindImage(GPU::GPUImage* image)
+        {
+            this->set->update(0, {image});
+        }
+    };
+
+    struct UINode
+    {
+        std::string image;
+        bool is_row = false;
+        bool visible = true;
+        Vec2 size;
+        uint8_t z_index;
+        std::optional<GPU::GPUImage*> setImage(CanvasScene* scene, std::string name);
+        std::vector<UINode> nodes;
+    };
+
+    struct CanvasScene
+    {
+        std::unique_ptr<GPU::RenderPipeline> pipeline;
+        std::unique_ptr<PWEngine::GPU::DescriptorLayout> layout;
+
+        const Vec2 scale_base;
+        std::unordered_map<std::string, std::unique_ptr<GPU::GPUImage>> image_map;
+        UINode root;
+
+        std::vector<Rect> rect_queue;
+
+        App::WindowProcess* p_process;
+
+        CanvasScene(App::WindowProcess* procsss, Vec2 scale_base);  
+        void addImage(std::string name, Image::Image* image);
+        std::string ready();
+        void render(GPU::RenderResult* result, std::optional<Color> background); 
+    };
 }
